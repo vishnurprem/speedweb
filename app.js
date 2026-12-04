@@ -358,15 +358,14 @@ function toastCard(t, s, ok) { const el = $('#tcard'); el.innerHTML = `${ok ? '<
 
 /* ---------- app card M9 ---------- */
 function appRows() {
-  const st = S.followed || CL[(queue[cur] || {id:719}).id].station;
   const ic = {phone:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>', car:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 16h14v-4l-2-5H7l-2 5zM5 16v2M19 16v2"/><circle cx="8" cy="13.5" r=".8" fill="#fff"/><circle cx="16" cy="13.5" r=".8" fill="#fff"/></svg>', bell:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>'};
-  return `<div class="row">${ic.phone}Keep listening with the screen off</div><div class="row">${ic.car}In the car with CarPlay and Android Auto</div><div class="row">${ic.bell}A ping when ${esc(st)} posts</div>`;
+  return `<div class="row">${ic.phone}Keep listening with the screen off</div><div class="row">${ic.car}In the car with CarPlay and Android Auto</div><div class="row">${ic.bell}New clips from creators and Stations you follow</div>`;
 }
 function openApp(source) {
   S.appDone = true; save(); frame('app');
   const f = $('#fcard');
-  f.innerHTML = `<div class="appic"><img src="${LOGO}" alt=""></div><h4>Take SpeedRadio with you</h4><div class="rows">${appRows()}</div>
-    <button class="rbtn" id="aGet">Get the app</button><small>Opens on this clip, already signed in</small><button class="tbtn" id="aNo">Not now · keep listening here</button>`;
+  f.innerHTML = `<div class="appic"><img src="${LOGO}" alt=""></div><h4>Welcome to SpeedRadio</h4><p class="asub">It’s even better in the app.</p><div class="rows">${appRows()}</div>
+    <button class="rbtn" id="aGet">Get the app</button><small>Free on iPhone and Android. You stay signed in.</small><button class="tbtn" id="aNo">Not now · keep listening here</button>`;
   f.classList.add('on'); log('prompt_shown', {type:'app_card', source});
   $('#aGet').onclick = () => storeClick(source);
   $('#aNo').onclick = () => { f.classList.remove('on'); log('prompt_dismissed', {type:'app_card'}); frame('feed'); };

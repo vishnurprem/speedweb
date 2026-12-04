@@ -197,6 +197,7 @@ pre{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:1
 .appic{width:72px;height:72px;border-radius:18px;background:var(--red);display:grid;place-items:center}
 .appic img{width:48px;height:48px}
 .fcard h4{margin:0;font:700 24px/1.15 Inter;color:#fff}
+.fcard .asub{margin:-8px 0 2px;font:400 15px/20px Inter;color:#bdbdbd}
 .fcard .rows{align-self:stretch;display:flex;flex-direction:column;gap:14px;text-align:left;padding:2px 8px}
 .fcard .row{display:flex;gap:14px;align-items:center;font:400 15px/20px Inter;color:#ededed}
 .fcard .row svg{width:22px;height:22px;flex:none}
