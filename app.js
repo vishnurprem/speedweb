@@ -351,7 +351,7 @@ function ageBlock(o) {
 }
 function finishOnboarding() {
   log('onboarding_done'); retune(); frame('signedin');
-  toastCard(`You’re in, ${S.name}`, `${S.picks.length} topics saved${S.likes ? ` · ${S.likes} hearts kept` : ''} · your ${S.heard} clips carried over`, true);
+  toastCard(`You’re in, ${S.name}`, 'Your likes and follows are saved. Keep listening.', true);
 }
 let tT;
 function toastCard(t, s, ok) { const el = $('#tcard'); el.innerHTML = `${ok ? '<span class="ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.5 7.2l2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>' : ''}<div class="tx"><b>${esc(t)}</b><span>${esc(s)}</span></div><button class="x" aria-label="Dismiss">×</button>`; el.classList.add('on'); $('.x', el).onclick = () => el.classList.remove('on'); clearTimeout(tT); tT = setTimeout(() => el.classList.remove('on'), 4000); }
