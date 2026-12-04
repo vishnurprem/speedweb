@@ -135,7 +135,8 @@ pre{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:1
 .cookie{position:absolute;left:12px;right:12px;bottom:76px;z-index:9;background:rgba(32,32,34,.97);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s,transform .3s}
 .cookie.gone{opacity:0;transform:translateY(20px);pointer-events:none}
 .cookie p{flex:1;margin:0;font:400 12.5px/16px Inter;color:#cfcfcf}
-.cookie button{height:34px;padding:0 14px;border-radius:17px;font:600 13.5px Inter;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;flex:none}
+/* Reject and Accept get equal weight: same size, both clearly tappable (privacy: refusing must be as easy as accepting) */
+.cookie button{height:36px;min-width:78px;padding:0 14px;border-radius:18px;font:700 14px Inter;border:1.5px solid #fff;background:#3A3A3C;color:#fff;flex:none}
 .cookie button.a{background:#fff;color:#000;border-color:#fff}
 
 /* ---------- toasts M8 / M10 (270:58406 / 270:60595) ---------- */
