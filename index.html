@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeedRadio web fixes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header class="top">
+  <img src="media/logo.svg" alt="">
+  <b>Web fixes · Sydney launch</b>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#prototype">Prototype</a><a href="#fixes">Fix list</a><a href="#rules">Sign-in rules</a><a href="#emails">Emails</a><a href="#seo">SEO &amp; app links</a>
+  </nav>
+</header>
+
+<!-- ======================= PROTOTYPE ======================= -->
+<section class="view" id="v-prototype">
+<div class="proto">
+  <div class="intro">
+    <h1>The guest journey on speedradio.com, built from the approved Figma frames</h1>
+    <p>Real clips, real audio, real captions. Mobile web first. Every screen names its Figma frame in the panel on the right.</p>
+    <ol>
+      <li><b>Land</b>: welcome card over clip 1 with the V1 Play button. No autoplay, no sign-in, no questions.</li>
+      <li><b>Clip 5</b>: half sheet with the topics they heard (clip counts on each) + Continue with Google, or keep listening with those topics.</li>
+      <li><b>Then every 4 clips</b> (9, 13, 17 …): the sign-in half sheet again.</li>
+      <li><b>Google sign-in</b> → onboarding: age, gender, topics (pre-filled), <b>profile, where we confirm the name from Google</b>, setting up, the app.</li>
+      <li><b>Signed in</b>: “You’re in, {name}”. Header shows <b>Get the app</b>. The app card comes after 3 more clips.</li>
+      <li><b>Next visit</b>: “Welcome back, {name}”. Audio never stops for a prompt.</li>
+    </ol>
+    <p class="fig">Figma: uL41XU47oxn1lREi6Q1GW3 Section 21 (262:57977), V1 in Section 26; onboarding jyvMEziVTXU52v1r597GBM 27:1132 (W01–W13), topics 42:2001.</p>
+  </div>
+
+  <div class="device"><div class="screen">
+    <div class="app" id="app">
+      <div class="sbar"><span>9:41</span><svg viewBox="0 0 71 13" fill="#fff"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/><path d="M28 4.5a9 9 0 0112 0l-1.4 1.4a7 7 0 00-9.2 0zM31 7.4a5 5 0 016 0L34 10.4z"/><rect x="46" y="1" width="22" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="48" y="3" width="18" height="7" rx="1.5"/><rect x="69" y="4.5" width="2" height="4" rx="1" fill-opacity=".5"/></svg></div>
+      <div class="url">speedradio.com</div>
+      <div class="hdr">
+        <button class="ham" id="ham" aria-label="Open menu"><svg viewBox="0 0 24 24" width="22" height="22" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <img class="logo" src="media/logo.svg" alt=""><span class="wm">SpeedRadio</span>
+        <div class="hdrR" id="hdrR"></div>
+      </div>
+      <div class="feed" id="feed"></div>
+      <nav class="nav" aria-label="Bottom navigation">
+        <button aria-label="Home"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2l8.5 7.3V20a1 1 0 01-1 1H15v-6H9v6H4.5a1 1 0 01-1-1v-9.5z"/></svg></button>
+        <button aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7.5"/><path d="M20.5 20.5l-4.2-4.2"/></svg></button>
+        <button aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></button>
+        <button aria-label="Profile"><span class="me"></span></button>
+      </nav>
+      <div class="gbar" id="gbar" role="status"></div>
+      <div class="tcard" id="tcard" role="status"></div>
+      <div class="fcard" id="fcard" role="dialog" aria-label="Get the app"></div>
+      <div class="wc gone" id="wc" role="dialog" aria-label="Welcome"></div>
+      <div class="cookie gone" id="cookie" role="region" aria-label="Cookie choices">
+        <p>We use cookies to run SpeedRadio. Optional ones stay off unless you say yes.</p>
+        <button data-ck="reject">Reject</button><button class="a" data-ck="accept">Accept</button>
+      </div>
+      <div class="scrim" id="scrim"></div>
+      <aside class="drawer" id="drawer" aria-label="Menu">
+        <div class="dh"><span><img src="media/logo.svg" alt="">SpeedRadio</span><button id="dClose" aria-label="Close menu">×</button></div>
+        <div class="mcta" id="mcta"></div>
+        <a href="#prototype">Home</a><a href="#prototype">Feed</a><a href="#prototype">Stations</a><a href="#prototype">Create</a>
+        <hr><a href="#prototype">About</a><a href="#prototype">Terms and Policies</a><a href="#prototype">For Creators</a>
+        <div class="ft">Spoken clips. Under a minute.<br>© 2026 SpeedRadio, Inc.</div>
+      </aside>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+      <div class="onb" id="onb"></div>
+    </div>
+  </div></div>
+
+  <aside class="inspector">
+    <div class="box"><h3>Entry point</h3><div class="seg">
+      <button data-entry="direct">Direct / QR</button><button data-entry="shared">Shared link</button><button data-entry="insta">Instagram in-app</button></div></div>
+    <div class="box"><h3>Phone</h3><div class="seg"><button data-os="ios">iPhone</button><button data-os="android">Android</button></div>
+      <h3 style="margin-top:12px">Count a clip as heard after</h3><div class="seg"><button data-thr="10">10 s (spec)</button><button data-thr="3">3 s (fast demo)</button></div></div>
+    <div class="box"><h3>Jump to a screen</h3><div class="seg">
+      <button data-j="welcome">Landing</button><button data-j="j5">Clip 5 · topics + sign-in</button><button data-j="j9">Clip 9 · sign-in</button><button data-j="j13">Clip 13 · sign-in again</button>
+      <button data-j="sign">Google sign-in</button><button data-j="onb">Onboarding</button><button data-j="app">App card</button><button data-j="ret">Next visit</button><button data-j="menu">Menu</button><button data-j="cookie">Cookie bar</button><button data-j="reset">Reset</button></div></div>
+    <div class="box"><h3>On screen</h3><div class="frameRef" id="fref"></div><dl class="state" id="st" style="margin-top:10px"></dl><div class="next" id="next"></div></div>
+    <div class="box"><h3>Analytics events (newest first)</h3><div class="log" id="log"></div></div>
+  </aside>
+  <button class="demoBtn" id="demoBtn">Demo controls</button>
+</div>
+</section>
+
+<!-- ======================= FIX LIST ======================= -->
+<section class="view" id="v-fixes"><div class="doc">
+  <h1>Fix list for speedradio.com, due 5 Dec, 2 PM IST</h1>
+  <p class="lede">Audited on 4 Dec on a 375 px phone viewport, on speedradio.com (production) and web-dev.speedradio.com. Every design fix has a working version in the prototype: press “See it working”.</p>
+
+  <h2>Release checklist</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>ID</th><th>Fix</th><th>Priority</th><th>Owner</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td>F01</td><td>Cookie banner readable, buttons above the nav</td><td><span class="pill p0">P0</span></td><td class="own">Web</td><td>All buttons visible on 375×667</td></tr>
+      <tr><td>F02</td><td>Replace the clip-3 wall with the sign-in rules</td><td><span class="pill p0">P0</span></td><td class="own">Web + API</td><td>Prompts at clip 5, then every 4 (9, 13, 17 …)</td></tr>
+      <tr><td>F03</td><td>No autoplay; first-play button</td><td><span class="pill p0">P0</span></td><td class="own">Web</td><td>Nothing plays before a tap</td></tr>
+      <tr><td>F04</td><td>Welcome card + V1 Play button (M11 / M1); name asked in onboarding Profile (W09), pre-filled from Google</td><td><span class="pill p0">P0</span></td><td class="own">Web</td><td>No form on the landing; “Welcome back, {name}” on return</td></tr>
+      <tr><td>F05</td><td>Station row built to Figma card 266:62553</td><td><span class="pill p0">P0</span></td><td class="own">Web</td><td>44 px art + follow badge, 14/12 type</td></tr>
+      <tr><td>F06</td><td>Hashtags and title from different clips</td><td><span class="pill p0">P0</span></td><td class="own">API / Web</td><td>50-clip spot check passes</td></tr>
+      <tr><td>F07</td><td>Header and menu CTA swap</td><td><span class="pill p1">P1</span></td><td class="own">Web</td><td>Guest: Sign in. Signed in: Get the app</td></tr>
+      <tr><td>F08</td><td>App Store and Play links, everywhere</td><td><span class="pill p0">P0</span></td><td class="own">Yogesh + Web</td><td>/app redirects by device</td></tr>
+      <tr><td>F09</td><td>Instagram in-app sign-in hand-off</td><td><span class="pill p1">P1</span></td><td class="own">Web</td><td>Android opens Chrome with guest token</td></tr>
+      <tr><td>F10</td><td>Tagline exact everywhere</td><td><span class="pill p0">P0</span></td><td class="own">Web + Email + App</td><td>“Spoken clips. Under a minute.”</td></tr>
+      <tr><td>F11</td><td>Recommendation email without usernames</td><td><span class="pill p0">P0</span></td><td class="own">Arshid</td><td>See Emails tab</td></tr>
+      <tr><td>F12</td><td>SEO: allow AI search, add structured data</td><td><span class="pill p1">P1</span></td><td class="own">Web</td><td>See SEO tab; Satish approves bots</td></tr>
+      <tr><td>F14</td><td>Footer: add For Creators</td><td><span class="pill p0">P0</span></td><td class="own">Web</td><td>About · Terms and Policies · For Creators</td></tr>
+      <tr><td>F15</td><td>Onboarding: Below 16 can’t continue</td><td><span class="pill p0">P0</span></td><td class="own">Web + App</td><td>Next shows a blocking popup</td></tr>
+      <tr><td>F16</td><td>Onboarding: add Non-binary to gender</td><td><span class="pill p0">P0</span></td><td class="own">Web + App</td><td>4 options</td></tr>
+      <tr><td>F13</td><td>Allow pinch zoom</td><td><span class="pill p2">P2</span></td><td class="own">Web</td><td>Viewport meta fixed</td></tr>
+      <tr><td>—</td><td>DRM on web; About page still old on web-dev; ship web-dev build to production</td><td><span class="pill p0">P0</span></td><td class="own">Yogesh</td><td>Not design. Tracked here so nothing drops</td></tr>
+    </tbody></table></div>
+
+  <div id="tickets"></div>
+</div></section>
+
+<!-- ======================= SIGN-IN RULES ======================= -->
+<section class="view" id="v-rules"><div class="doc">
+  <h1>When we ask a guest to sign in, and when we ask for the app</h1>
+  <p class="lede">One rule set for mobile and desktop web. A prompt never pauses the audio and never blocks the feed for long. This replaces the clip-3 wall on production.</p>
+  <div class="flow"><span>Open link or QR</span><i>→</i><span>Welcome card + Play</span><i>→</i><span>Clip 5 · topics + sign-in</span><i>→</i><span>Clips 9, 13, 17 … · sign-in</span><i>→</i><span>Google sign-in</span><i>→</i><span>Onboarding: age, gender, topics, name, app</span><i>→</i><span>3 clips · app sheet</span></div>
+
+  <h2>The triggers</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>When</th><th>Who</th><th>What shows</th><th>Dismiss</th><th>Event</th></tr></thead>
+    <tbody>
+      <tr><td>Land (link, QR, search)</td><td>Guest</td><td>Welcome card over clip 1 (M11): logo, “Spoken clips. Under a minute.” + “Short audio clips from real people and Stations.” (no “Listen free…” line), V1 Play button “Play this clip · 0:43”, “Already have an account? Sign in”. Shared link = M1: sender, clip title, “Play · 0:54”. No autoplay, no name, no sign-in wall.</td><td>—</td><td><code>first_play_tap {variant}</code></td></tr>
+      <tr><td>5 heard, on the move to clip 6</td><td>Guest</td><td>M6 half sheet with Topic chip tiles (42:2164): topics they heard first (“You heard N · 214 clips”), then all 36 in Sydney order with counts. Top 4 heard are pre-picked. “Save my picks with Google” or “Keep listening without signing in”: the feed re-orders either way.</td><td>×, tap outside, Keep listening</td><td><code>prompt_shown {type:signin_topics_at_5}</code></td></tr>
+      <tr><td>9, 13, 17 … heard (every 4 after clip 5)</td><td>Guest</td><td>M6 half sheet: “You’ve heard {n} clips. Keep the ones you like.” Benefits: follow the station, keep your hearts, your topics on every device. “Continue with Google” / “Not now”.</td><td>×, Not now</td><td><code>prompt_shown {type:signin_at_9}</code></td></tr>
+      <tr><td>Heart, follow</td><td>Guest</td><td>Works on the device; toast says to sign in to keep it. No sheet.</td><td>Auto</td><td>—</td></tr>
+      <tr><td>Google sign-in success</td><td>New account</td><td>Onboarding W04 age (Below 16 + Next = blocking popup, can’t continue) → W06 gender (Male, Female, Non-binary, Prefer not to say) → T7 topics (pre-filled from listening, pick 5) → <b>W09 profile: name and username pre-filled from Google, editable</b> → W10 setting up → M9 app card “SpeedRadio is on your phone too”. Then M8 toast “You’re in, {name}”.</td><td>“Continue on the web”</td><td><code>signin_success</code>, <code>onboarding_*</code></td></tr>
+      <tr><td>3 heard after sign-in</td><td>Signed in</td><td>M9 app card in the feed: “Take SpeedRadio with you”, 3 reasons, “Get the app” → <code>/app?clip={id}</code>. Then a 3-day cooldown.</td><td>×, Keep listening</td><td><code>prompt_shown {type:app_prompt}</code>, <code>store_click</code></td></tr>
+      <tr><td>Always</td><td>Signed in</td><td>Header button reads <b>Get the app</b> (red). Menu top item is the same.</td><td>—</td><td><code>app_prompt_source {source:header|menu}</code></td></tr>
+      <tr><td>Return visit</td><td>Guest</td><td>Welcome card variant: “Welcome back · You’ve heard N clips. Pick up where you left off.” Button “Continue · 0:43” plays the saved clip.</td><td>—</td><td><code>return_visit</code></td></tr>
+      <tr><td>Return visit</td><td>Signed in</td><td>Welcome card: “Welcome back, {name}. Your feed is ready.” + Continue button (Satish: “when you open the app … welcome back”).</td><td>Auto</td><td>—</td></tr>
+      <tr><td>Sign in inside Instagram or Facebook</td><td>Guest</td><td>Hand-off sheet. Android: “Open in Chrome” (intent:// + one-time guest token). iPhone: 3 steps to open in the browser.</td><td>“Keep listening here”</td><td><code>inapp_handoff_tap</code></td></tr>
+    </tbody></table></div>
+
+  <h2>What counts as a heard clip</h2>
+  <ul>
+    <li>Played for <b>10 seconds</b>, or to 1.5 s before the end if the clip is shorter. Fast swipes don’t count, so a skimmer doesn’t get a wall.</li>
+    <li>The clip someone shared with you <b>doesn’t count</b>. Each card counts once per session.</li>
+    <li>The count persists on the device (<code>localStorage</code>) and on the server against the guest token, so it survives a reload and merges into the account at sign-in.</li>
+    <li>Prompts are checked when the user moves to the next clip, never in the middle of one. If a sheet or the menu is open, the check waits.</li>
+    <li>After the first tap, the next clip autoplays when the current one ends or the user swipes. If the browser blocks <code>play()</code>, show the first-play overlay again.</li>
+  </ul>
+
+  <h2>Storage keys</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Key</th><th>Value</th><th>Notes</th></tr></thead><tbody>
+    <tr><td>profile.display_name</td><td>string ≤ 30</td><td>From Google given_name at sign-in; confirmed on W09. Used for “Welcome back, {name}”, push and email.</td></tr>
+    <tr><td><code>sr_heard_count</code></td><td>int</td><td>Guest heard clips, as defined above</td></tr>
+    <tr><td><code>sr_heard_topics</code></td><td>{topic: n}</td><td>Feeds the clip-5 sheet</td></tr>
+    <tr><td><code>sr_prompts_shown</code></td><td>{p5, p9, p13 …}</td><td>Each prompt shows once</td></tr>
+    <tr><td><code>sr_picks</code></td><td>[topic]</td><td>Re-orders the guest feed; sent at sign-in</td></tr>
+    <tr><td><code>sr_last_clip</code></td><td>clip id</td><td>Return visit resumes here</td></tr>
+    <tr><td><code>sr_app_prompt_at</code></td><td>timestamp</td><td>3-day cooldown for the app sheet</td></tr>
+    <tr><td>Remove</td><td><code>sr_guest_signin_at_6_shown</code>, <code>sr_guest_download_at_9_shown</code>, <code>sr_guest_first_signin_*</code></td><td>Old flags from the staging build</td></tr>
+  </tbody></table></div>
+
+  <div class="copyrow"><b>Reference logic (prompt engine)</b><button class="copy" data-c="code-engine">Copy</button></div>
+<pre id="code-engine">const RULES = { heardSeconds: 10, firstPromptAt: 5, repeatEvery: 4,
+                appAfterSignin: 3, appCooldownDays: 3 };
+// guest prompts land on clips 5, 9, 13, 17 …
+
+// call when the active card changes (after the previous card was counted)
+function evaluatePrompts(s) {          // s = state from storage + session
+  if (s.sheetOpen || s.menuOpen) return null;
+  if (s.signedIn) {
+    const cooled = !s.appPromptAt || Date.now() - s.appPromptAt > RULES.appCooldownDays * 864e5;
+    return (s.heardSinceSignin >= RULES.appAfterSignin && cooled) ? 'app_prompt' : null;
+  }
+  if (s.heard &lt; RULES.firstPromptAt) return null;
+  if (!s.shown.p5) return 'signin_topics_at_5';             // topics + Google
+  const m = s.heard - ((s.heard - RULES.firstPromptAt) % RULES.repeatEvery);
+  if (m > RULES.firstPromptAt &amp;&amp; !s.shown['p' + m]) return 'signin_at_' + m;  // 9, 13, 17 …
+  return null;
+}
+
+// a clip is "heard" once
+function onTimeUpdate(card, t, dur) {
+  const need = Math.min(RULES.heardSeconds, dur - 1.5);
+  if (!card.counted &amp;&amp; t >= need) { card.counted = true; if (!card.isSharedEntry) state.heard++; }
+}</pre>
+
+  <h2>Desktop</h2>
+  <p>Same triggers. Sheets become a centred 480 px dialog over the feed column. The app sheet shows a QR code that opens <code>speedradio.com/app?clip={id}</code>, plus the two store buttons.</p>
+</div></section>
+
+<!-- ======================= EMAILS ======================= -->
+<section class="view" id="v-emails"><div class="doc">
+  <h1>Emails lead with the clip, not the username</h1>
+  <p class="lede">Satish asked why Rantyspoon and StarLover85 are highlighted. Random handles in bold read as spam and say nothing about why the clip is worth a minute. The clip’s hook and its station carry the card. Every card links straight to that clip, which is Arshid’s “take them to their clips list”.</p>
+  <div class="grid2">
+    <div><h2 style="margin-top:0">Now</h2>
+      <div class="mail"><div style="font-size:11px;color:#c00;font-weight:700">CLIPS</div><div style="font-weight:700;font-size:14px">“People Always Overestimate Food Needs” by StarLover85</div><div style="font-size:12px;color:#555">Similar to clips you enjoyed</div>
+      <hr style="border:0;border-top:1px solid #ddd"><div style="font-size:11px;color:#c00;font-weight:700">STATIONS</div><div style="font-weight:700;font-size:14px">Dave Chappelle Gang</div><div style="font-size:12px;color:#555">Based on your listening interests</div>
+      <div style="background:#e8001e;color:#fff;text-align:center;border-radius:6px;padding:8px;margin-top:12px;font-weight:700;font-size:13px">Go to SpeedRadio</div></div>
+      <ul><li>The username is the headline.</li><li>Generic reasons (“Similar to clips you enjoyed”).</li><li>One button to the home page, not to the clip. Old red (#E8001E).</li></ul></div>
+    <div><h2 style="margin-top:0">Fixed</h2>
+      <div class="mail" id="mailPrev"></div>
+      <ul><li>Headline = the clip title. Station and length underneath. No handles.</li><li>Reason uses their topic: “Because you listen to Self-growth”.</li><li>Each card links to <code>/clip/{id}</code>; the button opens their personal list <code>/for-you</code>. Brand red #EA1C25.</li></ul></div>
+  </div>
+  <div class="copyrow"><b>Email-safe HTML for one recommendation card (tables, inline styles)</b><button class="copy" data-c="code-mail">Copy</button></div>
+<pre id="code-mail">&lt;table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;background:#ffffff;border:1px solid #ececec;border-radius:12px"&gt;
+ &lt;tr&gt;&lt;td style="padding:14px 16px;font-family:Arial,Helvetica,sans-serif"&gt;
+  &lt;div style="font-size:11px;font-weight:700;color:#EA1C25"&gt;Because you listen to {{topic}}&lt;/div&gt;
+  &lt;a href="https://speedradio.com/clip/{{clip_id}}?utm_source=email&amp;utm_medium=lifecycle&amp;utm_campaign={{campaign}}"
+     style="display:block;font-size:16px;line-height:21px;font-weight:700;color:#111111;text-decoration:none;margin:4px 0"&gt;{{clip_title}}&lt;/a&gt;
+  &lt;div style="font-size:13px;color:#666666"&gt;{{station_name}} · {{duration_s}} s&lt;/div&gt;
+ &lt;/td&gt;
+ &lt;td width="56" style="padding:14px 16px 14px 0" valign="middle"&gt;
+  &lt;a href="https://speedradio.com/clip/{{clip_id}}?utm_source=email"&gt;&lt;img src="{{station_art_url}}" width="56" height="56" alt="" style="display:block;border-radius:10px"&gt;&lt;/a&gt;
+ &lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;!-- footer line, exact: --&gt;
+&lt;div style="font-family:Arial,sans-serif;font-size:12px;color:#888888"&gt;SpeedRadio · Spoken clips. Under a minute.&lt;/div&gt;</pre>
+  <h2>Copy rules for every email</h2>
+  <ul><li>Tagline exactly: <b>Spoken clips. Under a minute.</b> Our own v3 templates still say “a minute or less”: change them.</li>
+    <li>Station cards: station name + one-line description + “Follow” link to <code>/station/{id}</code>.</li>
+    <li>Use the first name if we have it (“Vishnu, 3 clips picked for you”). Fallback: no name, never “Hi there”.</li>
+    <li>One primary button per email: “Hear your picks” → <code>speedradio.com/for-you?utm_source=email</code>.</li></ul>
+</div></section>
+
+<!-- ======================= SEO & APP LINKS ======================= -->
+<section class="view" id="v-seo"><div class="doc">
+  <h1>SEO is on. Open it to AI search, and route every app link through one URL</h1>
+  <p class="lede">Checked on 4 Dec: production sends <code>index, follow</code>, a canonical, Open Graph and Twitter tags, a Search Console verification tag, and a sitemap index (pages, stations, creators, clips). Three gaps remain.</p>
+
+  <h2>1 · robots.txt blocks AI search</h2>
+  <p>ChatGPT Search, Perplexity and Apple’s AI search can’t list SpeedRadio, so people who ask an AI for “short audio clips app” won’t find it. Recommendation: allow the <b>search</b> bots and keep blocking the <b>training</b> bots. Satish to approve.</p>
+  <div class="copyrow"><b>robots.txt, replace the AI block</b><button class="copy" data-c="code-robots">Copy</button></div>
+<pre id="code-robots"># AI search: allowed (answers link back to us)
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+
+# AI training: blocked
+User-agent: GPTBot
+Disallow: /
+User-agent: ClaudeBot
+Disallow: /
+User-agent: Google-Extended
+Disallow: /
+User-agent: Applebot-Extended
+Disallow: /
+User-agent: CCBot
+Disallow: /
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://speedradio.com/sitemap.xml</pre>
+
+  <h2>2 · Structured data and per-page titles</h2>
+  <div class="copyrow"><b>Home page &lt;head&gt;</b><button class="copy" data-c="code-ld">Copy</button></div>
+<pre id="code-ld">&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;   &lt;!-- F13: no maximum-scale, no user-scalable=no --&gt;
+&lt;meta name="apple-itunes-app" content="app-id={{APP_STORE_ID}}, app-argument=https://speedradio.com/"&gt;
+&lt;script type="application/ld+json"&gt;
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","name":"SpeedRadio","url":"https://speedradio.com","logo":"https://speedradio.com/logo.svg",
+  "sameAs":["https://x.com/SpeedRadioPro"]},
+ {"@type":"WebSite","name":"SpeedRadio","url":"https://speedradio.com",
+  "potentialAction":{"@type":"SearchAction","target":"https://speedradio.com/search?q={q}","query-input":"required name=q"}},
+ {"@type":"MobileApplication","name":"SpeedRadio","operatingSystem":"iOS, Android","applicationCategory":"EntertainmentApplication",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"},"downloadUrl":"https://speedradio.com/app"}
+]}
+&lt;/script&gt;</pre>
+  <div class="scroll"><table class="stack"><thead><tr><th>Page</th><th>&lt;title&gt;</th><th>Description</th></tr></thead><tbody>
+    <tr><td>Home</td><td>SpeedRadio | Spoken clips. Under a minute.</td><td>Keep the current one</td></tr>
+    <tr><td>Clip</td><td>{clip title} · {station} | SpeedRadio</td><td>First 150 characters of the captions</td></tr>
+    <tr><td>Station</td><td>{station} | SpeedRadio</td><td>Station description + “{n} clips”</td></tr>
+    <tr><td>Creator</td><td>{display name} on SpeedRadio</td><td>Bio, or “{n} clips on SpeedRadio”</td></tr>
+  </tbody></table></div>
+
+  <h2>3 · App links: one URL, every surface</h2>
+  <p>No page links to a store today. Every “Get the app” goes to <code>speedradio.com/app</code>, which the server redirects by device. Carry <code>?clip={id}</code> so the app opens on the same clip (deferred deep link).</p>
+  <div class="copyrow"><b>/app redirect (edge function or route)</b><button class="copy" data-c="code-app">Copy</button></div>
+<pre id="code-app">const APP_STORE = 'https://apps.apple.com/app/id{{APP_STORE_ID}}';     // Yogesh to supply
+const PLAY      = 'https://play.google.com/store/apps/details?id={{ANDROID_PACKAGE}}';
+export default function handler(req) {
+  const ua = req.headers.get('user-agent') || '';
+  const clip = new URL(req.url).searchParams.get('clip');
+  const ref = encodeURIComponent(`utm_source=web&amp;utm_medium=app_link${clip ? '&amp;clip=' + clip : ''}`);
+  if (/iPhone|iPad|iPod/i.test(ua)) return Response.redirect(`${APP_STORE}?pt=web&amp;ct=${ref}`, 302);
+  if (/Android/i.test(ua))          return Response.redirect(`${PLAY}&amp;referrer=${ref}`, 302);
+  return Response.redirect('https://speedradio.com/get-app' + (clip ? '?clip=' + clip : ''), 302); // desktop: QR page
+}</pre>
+  <div class="scroll"><table class="stack"><thead><tr><th>Where</th><th>Who sees it</th><th>Link</th></tr></thead><tbody>
+    <tr><td>Header button “Get the app”</td><td>Signed in</td><td><code>/app?clip={current}</code></td></tr>
+    <tr><td>Menu, top item</td><td>Signed in</td><td><code>/app</code></td></tr>
+    <tr><td>Onboarding step 3</td><td>New account</td><td>Store buttons → <code>/app</code></td></tr>
+    <tr><td>App sheet after 3 clips</td><td>Signed in</td><td><code>/app?clip={current}</code></td></tr>
+    <tr><td>About page, desktop footer</td><td>Everyone</td><td>Official store badges → <code>/app</code></td></tr>
+    <tr><td>Every email footer</td><td>Everyone</td><td>Badges → <code>/app?utm_source=email</code></td></tr>
+    <tr><td>Safari smart banner</td><td>iPhone</td><td><code>apple-itunes-app</code> meta</td></tr>
+  </tbody></table></div>
+  <div class="callout">Use Apple’s and Google’s official badge artwork on the live site. The prototype draws simple stand-ins.</div>
+</div></section>
+
+<script src="clips.js"></script>
+<script>
+{
+/* ---------- fix tickets (rendered so devs see one consistent format) ---------- */
+const T = [
+ ['F01','Cookie banner: see-through, and Reject All is hidden under the bottom nav','p0','Web','prod-cookie-options.jpg',
+  ['Panel is transparent: the clip card shows through the text.','In “More options” the policy text fills the screen and Reject All sits under the bottom nav.'],
+  ['Build the Figma cookie bar (M1 · 268:58385): one dark bar, 12px from the edges, 12px above the nav, 14px radius, rgba(32,32,34,.97).','Copy: “We use cookies to run SpeedRadio. Optional ones stay off unless you say yes.” Buttons: Reject (outlined) and Accept (white), both 34px pills, same size.','Settings live on the Terms page, not in the bar.'],'cookie'],
+ ['F02','The clip-3 wall: “Sign up to keep listening” on clip 3–4, then on every clip','p0','Web + API','prod-wall.jpg',
+  ['Shows after about 3 clips and then on every swipe.','Covers the card, all-caps heading, × has no label.','No reason given to sign in; no way to keep listening calmly.'],
+  ['Delete the current wall and its counter flags.','Implement the prompt engine in the Sign-in rules tab: clip 5 topics + sign-in, then the sign-in sheet every 4 clips (9, 13, 17 …).','Prompts never pause audio. Every sheet has a labelled close button.'],'j5'],
+ ['F03','Autoplay on load (web-dev); we need a first-play button','p0','Web','dev-autoplay.jpg',
+  ['web-dev starts audio and captions without a tap.','Browsers block unmuted autoplay anyway, so on many phones it just looks frozen.'],
+  ['The welcome card (M11) carries the Play button from V1 (356:62295): 62px pill, gradient #FF3B45 → #B5121A, shadow 0 8 24 rgba(235,28,38,.55), Inter Black 19 white, 3px glow ring rgba(255,74,82,.45) radius 37, light sweep every 1.6 s.','Label shows the real length: “Play this clip · 0:43”.','After that first tap, swiping autoplays. If <code>play()</code> rejects, show the card again.'],'welcome'],
+ ['F04','Landing: welcome card, not a sign-in wall and not a form','p0','Web',null,
+  ['Production opens straight into the feed and walls you at clip 3.','Satish wants the name for “Welcome back …”. Asking it on the landing adds a step before the first clip, so we take it from Google and confirm it in onboarding.'],
+  ['Direct, QR, search: M11 welcome card over clip 1 (24px side margins, top 240, #1C1C1E at 94%, radius 24, logo 58, title Inter Bold 24 “Spoken clips. Under a minute.”, body 15 #C9C9C9).','Shared link: M1 card with the sender’s initial, “Arjun sent you this”, clip title, creator · Station · length, “Play · 0:54”, “No account needed to listen”.','Name: onboarding W09 Profile, pre-filled from Google given_name, editable, 30 characters max.','Return visit: same card, “Welcome back, {name}”, Continue button.'],'welcome'],
+ ['F05','Station row at the bottom of the card doesn’t match Figma','p0','Web','dev-station-strip.png',
+  ['Live: tiny avatar, “+” badge over it, cramped text. Satish: “looks particularly poor”.'],
+  ['Build the card’s Station block exactly (266:62599): top border rgba(235,235,235,.1), padding 13/12/12, gap 16.','Name Inter Bold 14/16 #EBEBEB; description Inter 12/16 at 90%, one line with ellipsis.','Art 44×44 round; follow badge 20×20 #260102 centred under it with −12px overlap; followed = white badge with a black tick.'],'station'],
+ ['F06','Hashtags belong to a different clip than the title','p0','API / Web','prod-card.jpg',
+  ['“Winnie Byanyima Speaks On Health Equity” shows #SleepAnxiety, #CopingStrategies, #MindsetReframing.'],
+  ['Title, tags, captions and station must be read from the same clip object; check the feed mapping and cache keys.','Before release: spot-check 50 feed cards that tags match the title and the captions.'],null],
+ ['F07','Header and menu: one clear call to action','p1','Web','prod-menu.jpg',
+  ['Header carries a search box that truncates to “Search stat…” next to Sign In.','Menu has Sign in buried as the third row.'],
+  ['Header per M2: logo 36 + “SpeedRadio” Inter Bold 18, right side one 33px pill. Guest = white “Sign in”. Signed in = red “Get the app” + avatar. Search stays in the bottom nav.','Menu: the same action at the top (Continue with Google / Get the app), then Home, Feed, Stations, Create; About, Terms and Policies, For Creators; tagline at the bottom.'],'menu'],
+ ['F08','No App Store or Play link anywhere','p0','Yogesh + Web',null,
+  ['Satish: “linkages to download the app … need to be set live.”'],
+  ['All links go to /app, which redirects by device (SEO & app links tab).','Placements: header, menu, onboarding step 3, app sheet, About, desktop footer, emails, Safari smart banner.'],'app'],
+ ['F09','Sign-in inside Instagram or Facebook fails','p1','Web',null,
+  ['Google blocks sign-in in in-app browsers, so a guest from an Instagram link gets an error.'],
+  ['Detect the in-app browser (FBAN/FBAV/Instagram in the user agent).','Android: “Open in Chrome” via intent:// with a one-time guest token. iPhone: three steps to open in the browser.','The token carries the count, picks and likes.'],'insta'],
+ ['F10','Tagline is not exact everywhere','p0','Web + Email + App',null,
+  ['web-dev page title drops the full stop. Our email v3 says “a minute or less”. Upload and onboarding screens need checking.'],
+  ['Exactly <b>Spoken clips. Under a minute.</b> Capital S and U, two full stops.','Places: &lt;title&gt;, og:title, twitter:title, welcome screen, menu footer, upload screens, app onboarding, email footers, store listings.'],null],
+ ['F14','Footer is missing For Creators','p0','Web',null,
+  ['Live footer: About, Terms and Policies only.'],
+  ['Footer links, in order: About · Terms and Policies · For Creators. Same three at the bottom of the mobile menu.','For Creators goes to the creators page.'],'menu'],
+ ['F15','Onboarding: a Below 16 user can carry on','p0','Web + App',null,
+  ['Picking Below 16 and tapping Next moves forward today.'],
+  ['Below 16 + Next: stay on the age step and show a popup: “You need to be 16 or older. SpeedRadio isn’t available for anyone under 16, as required by Australian law and EU rules that protect minors online.” Buttons: OK / Change my answer.','Keep the red notice at the bottom of the age screen as it is.','Log <code>onboarding_age_blocked</code>.'],'onb'],
+ ['F16','Onboarding: Non-binary missing from gender','p0','Web + App',null,
+  ['Gender step lacks Non-binary.'],
+  ['Options, in order: Male, Female, Non-binary, Prefer not to say (Figma W06 · 30:6650).'],'onb'],
+ ['F13','Pinch zoom is blocked','p2','Web',null,
+  ['<code>maximum-scale=1.0, user-scalable=no</code> stops people with low vision from zooming.'],
+  ['<code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>. Prevent iOS input zoom with 16px inputs instead.'],null]
+];
+const pr = {p0:'P0',p1:'P1',p2:'P2'};
+document.getElementById('tickets').innerHTML = '<h2>Tickets</h2>' + T.map(([id,t,p,o,img,now,fix,go]) => `<div class="tk">
+  ${img ? `<img src="media/before/${img}" alt="Live site before the fix" loading="lazy">` : '<div class="noimg">New screen<br>(nothing on the live site yet)</div>'}
+  <div><div class="meta"><b>${id}</b><span class="pill ${p}">${pr[p]}</span><span class="own">${o}</span></div><h3>${t}</h3>
+  <div class="cols"><div><h5>Now</h5><ul>${now.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h5>Build this</h5><ul>${fix.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+  ${go ? `<button class="see" data-go="${go}">See it working →</button>` : ''}</div></div>`).join('');
+
+/* email preview */
+const picks = [[4840,'Self-growth'],[14627,'Science'],[719,'Health & nutrition']];
+document.getElementById('mailPrev').innerHTML = `<div style="font-size:18px;font-weight:700;margin-bottom:2px">Vishnu, 3 clips picked for you</div><div style="font-size:12px;color:#666;margin-bottom:12px">Each one under a minute</div>` +
+ picks.map(([id,t]) => { const c = CLIPS[id]; return `<div style="display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e6e6e6;border-radius:12px;padding:12px 14px;margin-bottom:8px"><div style="flex:1"><div style="font-size:11px;color:#EA1C25;font-weight:700">Because you listen to ${t}</div><div style="font-weight:700;font-size:14.5px;line-height:1.3;margin:2px 0">${c.title}</div><div style="font-size:12px;color:#666">${c.station} · ${Math.round(c.dur)} s</div></div><img src="${c.img}" width="48" height="48" style="border-radius:10px" alt=""></div>`; }).join('') +
+ `<div style="background:#EA1C25;color:#fff;text-align:center;border-radius:999px;padding:11px;margin-top:10px;font-weight:700;font-size:14px">Hear your picks</div><div style="font-size:11px;color:#888;text-align:center;margin-top:10px">SpeedRadio · Spoken clips. Under a minute.</div>`;
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>

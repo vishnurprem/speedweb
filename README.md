@@ -1,0 +1,42 @@
+# SpeedRadio web: guest journey prototype (Sydney launch)
+
+A working HTML prototype of the speedradio.com guest experience. It's built from the approved Figma frames and plays real clips with captions. The changes to build are in the **Fix list** tab.
+
+## Run it
+
+Serve the folder; opening it from file:// won't play the audio:
+
+```
+python -m http.server 8806
+```
+
+Then open http://localhost:8806.
+
+## What's inside
+
+| Tab | What it holds |
+|---|---|
+| Prototype | Phone running the full guest flow. The side panel jumps to any state, names the Figma frame on screen and logs every analytics event. |
+| Fix list | Tickets F01–F16, each with a live-site screenshot, what to build and exact values. |
+| Sign-in rules | Triggers, what counts as a heard clip, storage keys and reference prompt-engine code. |
+| Emails | Recommendation email without usernames, with an email-safe HTML snippet. |
+| SEO & app links | robots.txt, structured data, the `/app` store redirect and where each link goes. |
+
+## Latest changes (5 Dec)
+
+1. **Landing.** The welcome card says "Spoken clips. Under a minute." and "Short audio clips from real people and Stations." The line "Listen free, no account needed" is removed. Below it sits the red Play button.
+2. **Sign-in prompts.** The first prompt comes after clip 5 and adds topics. After that the sign-in sheet repeats every 4 clips (9, 13, 17 …). Prompts never pause audio.
+3. **Footer.** Links are About · Terms and Policies · For Creators.
+4. **Onboarding, age.** Picking Below 16 and tapping Next shows a blocking popup, and the user can't continue. The notice at the bottom of the screen stays.
+5. **Onboarding, gender.** Options are Male, Female, Non-binary, Prefer not to say.
+
+## Files
+
+- `index.html`: the page, the doc tabs and the ticket data.
+- `app.js`: prototype logic. `RULES` and `evaluate()` hold the prompt engine.
+- `styles.css`: phone UI with values taken from Figma.
+- `docs.css`: styles for the doc tabs.
+- `clips.js`: clip titles, tags, Stations and VTT captions.
+- `media/`: audio, Station art, Figma icons and the before-screenshots.
+
+Figma files: `uL41XU47oxn1lREi6Q1GW3` (Section 21 guest web, Section 26 V1 landing) and `jyvMEziVTXU52v1r597GBM` (onboarding 27:1132, topics 42:2001).
