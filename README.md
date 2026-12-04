@@ -29,6 +29,8 @@ Then open http://localhost:8806.
 3. **Footer.** Links are About · Terms and Policies · For Creators.
 4. **Onboarding, age.** Picking Below 16 and tapping Next shows a blocking popup, and the user can't continue. The notice at the bottom of the screen stays.
 5. **Onboarding, gender.** Options are Male, Female, Non-binary, Prefer not to say.
+6. **Play button.** The pill has no outer glow ring and no clip duration.
+7. **Cookie bar.** The buttons are More and Accept. More opens the cookie settings sheet. Essential is always on. Analytics and Marketing are toggles and start off. The sheet ends with Reject all and Save choices.
 
 ## Files
 

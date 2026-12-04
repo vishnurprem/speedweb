@@ -392,7 +392,21 @@ sheet.addEventListener('click', e => { if (e.target.closest('#spT')) { A.paused 
 
 /* ---------- cookie (M1 cookie bar) ---------- */
 function cookie() { $('#cookie').classList.toggle('gone', S.cookie); }
-$$('#cookie button').forEach(b => b.onclick = () => { S.cookie = true; save(); cookie(); log('cookie_choice', {choice:b.dataset.ck}); });
+$$('#cookie button').forEach(b => b.onclick = () => { if (b.dataset.ck === 'more') return cookieMore(); S.cookie = true; save(); cookie(); log('cookie_choice', {choice:'accept_all'}); });
+/* More → cookie settings. Essential is always on; Analytics and Marketing start off. */
+function cookieMore() {
+  const pref = {analytics:false, marketing:false};
+  const row = (k, t, d, lock) => `<div class="ckrow"><div><b>${t}</b><span>${d}</span></div><button class="tg" role="switch" aria-label="${t}" aria-checked="${lock ? 'true' : 'false'}" ${lock ? 'disabled' : `data-k="${k}"`}></button></div>`;
+  openSheet('cookie_settings', `<h4>Cookie settings</h4><p class="sub">Choose what SpeedRadio can use. You can change this any time in Terms and Policies.</p>
+    ${row('essential', 'Essential', 'Keeps SpeedRadio working: sign-in, playback and your settings. Always on.', true)}
+    ${row('analytics', 'Analytics', 'Shows us which clips and screens work, so we can improve them.')}
+    ${row('marketing', 'Marketing', 'Measures our ads on other sites, like Instagram.')}
+    <div class="ckbtns"><button class="ck0" id="ckReject">Reject all</button><button class="ck1" id="ckSave">Save choices</button></div>`);
+  $$('.tg[data-k]', sheet).forEach(t => t.onclick = () => { pref[t.dataset.k] = !pref[t.dataset.k]; t.setAttribute('aria-checked', pref[t.dataset.k]); });
+  const done = choice => { S.cookie = true; save(); cookie(); closeSheet(); log('cookie_choice', {choice, ...pref}); };
+  $('#ckReject').onclick = () => { pref.analytics = pref.marketing = false; done('reject_all'); };
+  $('#ckSave').onclick = () => done('custom');
+}
 /* ---------- drawer ---------- */
 function openDrawer() { frame('menu'); $('#mcta').innerHTML = S.signedIn ? '<button class="rbtn" id="mApp">Get the app</button>' : '<button class="gbtn" data-signin="menu"><b>G</b>Continue with Google</button>'; const m = $('#mApp'); if (m) m.onclick = () => { closeDrawer(); openApp('menu'); }; $('#drawer').classList.add('on'); scrim.classList.add('on'); }
 function closeDrawer() { $('#drawer').classList.remove('on'); if (!sheetOn) scrim.classList.remove('on'); }

@@ -57,7 +57,7 @@
       <div class="wc gone" id="wc" role="dialog" aria-label="Welcome"></div>
       <div class="cookie gone" id="cookie" role="region" aria-label="Cookie choices">
         <p>We use cookies to run SpeedRadio. Optional ones stay off unless you say yes.</p>
-        <button data-ck="reject">Reject</button><button class="a" data-ck="accept">Accept</button>
+        <button data-ck="more">More</button><button class="a" data-ck="accept">Accept</button>
       </div>
       <div class="scrim" id="scrim"></div>
       <aside class="drawer" id="drawer" aria-label="Menu">
@@ -310,7 +310,7 @@ export default function handler(req) {
 const T = [
  ['F01','Cookie banner: see-through, and Reject All is hidden under the bottom nav','p0','Web','prod-cookie-options.jpg',
   ['Panel is transparent: the clip card shows through the text.','In “More options” the policy text fills the screen and Reject All sits under the bottom nav.'],
-  ['Build the Figma cookie bar (M1 · 268:58385): one dark bar, 12px from the edges, 12px above the nav, 14px radius, rgba(32,32,34,.97).','Copy: “We use cookies to run SpeedRadio. Optional ones stay off unless you say yes.” Buttons: Reject (outlined) and Accept (white), both 34px pills, same size.','Settings live on the Terms page, not in the bar.'],'cookie'],
+  ['Build the Figma cookie bar (M1 · 268:58385): one dark bar, 12px from the edges, 12px above the nav, 14px radius, rgba(32,32,34,.97).','Copy: “We use cookies to run SpeedRadio. Optional ones stay off unless you say yes.” Buttons: More (outlined) and Accept (white), both 36px pills, same size.','More opens a cookie settings sheet: Essential (always on, locked), Analytics and Marketing (both off by default) as toggles, then Reject all (outlined) and Save choices (white), equal size. Every choice closes the bar and is stored.','Settings also live on the Terms and Policies page.'],'cookie'],
  ['F02','The clip-3 wall: “Sign up to keep listening” on clip 3–4, then on every clip','p0','Web + API','prod-wall.jpg',
   ['Shows after about 3 clips and then on every swipe.','Covers the card, all-caps heading, × has no label.','No reason given to sign in; no way to keep listening calmly.'],
   ['Delete the current wall and its counter flags.','Implement the prompt engine in the Sign-in rules tab: clip 5 topics + sign-in, then the sign-in sheet every 4 clips (9, 13, 17 …).','Prompts never pause audio. Every sheet has a labelled close button.'],'j5'],
