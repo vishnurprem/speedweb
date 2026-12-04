@@ -55,7 +55,7 @@ pre{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:1
 .hdr .logo{height:36px;width:36px}
 .hdr .wm{font:700 18px Inter;color:#fff;letter-spacing:-.01em}
 .hdrR{margin-left:auto;display:flex;align-items:center;gap:8px}
-.hpill{height:33px;padding:0 16px;border:0;border-radius:17px;font:600 14px Inter;background:#fff;color:#000;display:flex;align-items:center;gap:6px}
+.hpill{height:33px;padding:0 16px;border:0;border-radius:17px;font:600 14px Inter;background:#fff;color:#000;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
 .hpill.red{background:var(--red);color:#fff}
 .ava{width:30px;height:30px;border-radius:50%;background:#7B4DFF;color:#fff;font:700 14px Inter;display:grid;place-items:center}
 .feed{position:absolute;left:0;right:0;top:134px;bottom:64px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}

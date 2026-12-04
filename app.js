@@ -93,7 +93,7 @@ function paint() {
   $$('[data-os]').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === S.os));
   $$('[data-thr]').forEach(b => b.setAttribute('aria-pressed', (+b.dataset.thr === 3) === S.demo));
   $('#hdrR').innerHTML = S.signedIn
-    ? `<button class="hpill red" id="hdrCta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Get the app</button><span class="ava">${esc((S.name || 'V')[0])}</span>`
+    ? `<button class="hpill red" id="hdrCta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Get the app</button>`
     : `<button class="hpill" id="hdrCta">Sign in</button>`;
   $('#hdrCta').onclick = () => S.signedIn ? openApp('header') : startSignin('header');
 }
