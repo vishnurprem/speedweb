@@ -51,3 +51,15 @@ Every popup and half sheet sits on a black scrim at 60% opacity. The scrim start
 - **App card.** Tapping the scrim counts as "Not now".
 - **Half sheets** (sign-in, topics, cookie settings) **and the menu.** Tapping the scrim closes them.
 - **Cookie bar.** It stays above the scrim, so the user can still tap it.
+
+## Out of clips (5 Dec)
+
+Some guests get a limited set of curated clips, for example only 10. For those guests the feed ends on an end card that says "You're all caught up".
+
+- **The sheet.** Swiping onto the end card, or the last clip ending, opens the out-of-clips half sheet. It says "That's all for now. You've heard every clip we picked for you. Sign in and we'll keep them coming."
+  - It lists three benefits: fresh clips every day, follow creators and Stations, save clips.
+  - It offers **Continue with Google** and **Listen again from the start**.
+  - It replaces any other prompt that's open.
+- **Sign-in.** After sign-in the end card is removed and the feed keeps going.
+- **Prototype.** In Demo controls, set "Clips curated for this guest" to **Only 10**, or use the **Out of clips** jump.
+- **Analytics.** The events are `prompt_shown {type:out_of_clips}`, `replay_from_start` and `feed_extended`.

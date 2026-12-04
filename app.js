@@ -29,7 +29,7 @@ const FRAME = {
   profile:'W09 · Profile (name asked here) · jyvMEz… 30:8092', setup:'W10 · Setting up · jyvMEz… 30:8435',
   oapp:'M9 · App card, inside onboarding · uL41… 270:58415',
   signedin:'M8 · Signed in toast · uL41… 270:58406', app:'M9 · Get the app card · uL41… 270:58415',
-  menu:'Menu · Vishnu’s mock-up (4 Dec)', cookie:'M1 · Cookie bar · uL41… 268:58385'
+  menu:'Menu · Vishnu’s mock-up (4 Dec)', out:'M6 half sheet · Out of clips (new, M6 pattern)', cookie:'M1 · Cookie bar · uL41… 268:58385'
 };
 
 /* 36 backend topics in the T7 order (Topics / List 53:15162), icon files from Figma */
@@ -40,7 +40,7 @@ const DIRECT = [14713,719,4840,8632,5276,14098,7689,3822,14627,14870,11010];
 const SENDER = 'Arjun';
 const GOOGLE_NAME = 'Vishnu';
 
-const fresh = () => ({entry:'direct', os:'ios', name:'', signedIn:false, heard:0, heardAfter:0, picks:[], ht:{}, shown:{}, appDone:false, cookie:false, pos:0, visits:1, demo:false, likes:0, followed:''});
+const fresh = () => ({entry:'direct', os:'ios', name:'', signedIn:false, heard:0, heardAfter:0, picks:[], ht:{}, shown:{}, appDone:false, cookie:false, pos:0, visits:1, demo:false, likes:0, followed:'', pool:0});
 let S = fresh();
 try { const s = JSON.parse(localStorage.getItem('sr-proto2') || 'null'); if (s) S = Object.assign(fresh(), s); } catch (e) {}
 const save = () => { try { localStorage.setItem('sr-proto2', JSON.stringify(S)); } catch (e) {} paint(); };
@@ -92,6 +92,7 @@ function paint() {
   $$('[data-entry]').forEach(b => b.setAttribute('aria-pressed', b.dataset.entry === S.entry));
   $$('[data-os]').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === S.os));
   $$('[data-thr]').forEach(b => b.setAttribute('aria-pressed', (+b.dataset.thr === 3) === S.demo));
+  $$('[data-pool]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pool === (S.pool || 0)));
   $('#hdrR').innerHTML = S.signedIn
     ? `<button class="hpill red" id="hdrCta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Get the app</button>`
     : `<button class="hpill" id="hdrCta">Sign in</button>`;
@@ -105,9 +106,27 @@ function buildQueue() {
   if (S.picks.length) ids.sort((a, b) => (S.picks.includes(TOPIC[b]) ? 1 : 0) - (S.picks.includes(TOPIC[a]) ? 1 : 0));
   queue = [];
   if (S.entry === 'shared') queue.push({id:5276, shared:true});
+  // pool = how many clips the backend curated for this guest (0 = no limit). When it runs out, the feed ends on an end card.
+  if (!S.signedIn && S.pool) { ids.filter(id => !(S.entry === 'shared' && id === 5276)).slice(0, S.pool).forEach(id => queue.push({id})); queue.push({end:true}); return; }
   for (let r = 0; r < 4; r++) ids.forEach(id => { if (!(S.entry === 'shared' && r === 0 && id === 5276)) queue.push({id}); });
 }
+/* after sign-in, the end card is replaced by an unlimited feed */
+function extendFeed() {
+  const at = queue.findIndex(q => q.end); if (at < 0) return;
+  const old = $(`.slot[data-i="${at}"]`, feed); if (old) { io.unobserve(old); old.remove(); }
+  queue.splice(at);
+  for (let r = 0; r < 3; r++) DIRECT.forEach(id => queue.push({id}));
+  for (let i = at; i < queue.length; i++) { const t = document.createElement('div'); t.innerHTML = cardHTML(queue[i], i); const n = t.firstElementChild; feed.appendChild(n); io.observe(n); primeCaps(i); }
+  log('feed_extended', {from:at, clips:queue.length - at});
+}
+function endCardHTML(i) {
+  return `<div class="slot" data-i="${i}"><article class="card endc" aria-label="No more clips">
+    <img class="elogo" src="${LOGO}" alt=""><h2>You’re all caught up</h2><p>You’ve heard every clip we picked for you. Sign in for fresh clips every day.</p>
+    <button class="gbtn" data-signin="end_card"><b>G</b>Continue with Google</button><button class="tbtn" data-replay>Listen again from the start</button>
+  </article></div>`;
+}
 function cardHTML(q, i) {
+  if (q.end) return endCardHTML(i);
   const c = CL[q.id];
   return `<div class="slot" data-i="${i}"><article class="card" aria-label="${esc(c.title)}">
     <div class="c-head"><div class="c-tt"><h2>${esc(c.title)}</h2><div class="tags">${c.tags.map(esc).join('  ')}</div></div><button class="c-more" aria-label="More"><img src="media/fig/more.svg" alt=""></button></div>
@@ -131,17 +150,18 @@ function renderFeed() {
   $$('.slot', feed).forEach(s => io.observe(s));
   queue.forEach((q, i) => primeCaps(i));
 }
-function primeCaps(i) { const card = cardAt(i); if (!card) return; const cs = cues(queue[i].id); $('.l0', card).textContent = cs[0] ? cs[0].x : ''; $('.l1', card).textContent = ''; $('.l2', card).textContent = ''; }
+function primeCaps(i) { const card = cardAt(i); if (!card || queue[i].end) return; const cs = cues(queue[i].id); $('.l0', card).textContent = cs[0] ? cs[0].x : ''; $('.l1', card).textContent = ''; $('.l2', card).textContent = ''; }
 const cardAt = i => $(`.slot[data-i="${i}"] .card`, feed);
 function setActive(i) {
   if (i === cur) return;
   const prev = cur; cur = i; S.pos = i; save();
   if (prev >= 0 && cardAt(prev)) cardAt(prev).classList.remove('paused');
+  if (queue[i] && queue[i].end) { A.pause(); if (started) outOfClips(); return; }
   if (!started) return;
   play(); evaluate();
 }
 function play() {
-  const q = queue[cur]; if (!q) return;
+  const q = queue[cur]; if (!q || q.end) return;
   const src = `media/${q.id}.mp3`;
   if (!A.src.endsWith(src)) { A.src = src; A.currentTime = 0; }
   A.play().catch(() => { started = false; showWelcome(); });
@@ -149,7 +169,7 @@ function play() {
   log('clip_play', {clip:q.id, index:cur});
 }
 A.addEventListener('timeupdate', () => {
-  const q = queue[cur]; if (!q) return; const c = CL[q.id], card = cardAt(cur); if (!card) return;
+  const q = queue[cur]; if (!q || q.end) return; const c = CL[q.id], card = cardAt(cur); if (!card) return;
   $('.trk i', card).style.width = (A.currentTime / (A.duration || c.dur) * 100) + '%';
   const cs = cues(q.id); let k = -1; for (let j = 0; j < cs.length; j++) if (A.currentTime >= cs[j].a) k = j;
   const l0 = $('.l0', card);
@@ -247,6 +267,24 @@ function retune() {
   queue = queue.slice(0, cur + 1).concat(ahead);
   $$('.slot', feed).forEach(s => { const i = +s.dataset.i; if (i > cur) { io.unobserve(s); const t = document.createElement('div'); t.innerHTML = cardHTML(queue[i], i); const n = t.firstElementChild; s.replaceWith(n); io.observe(n); primeCaps(i); } });
 }
+/* guest ran out of curated clips: last prompt, can't be skipped into more clips */
+function outOfClips() {
+  if (S.signedIn) return;
+  if (sheetOn) closeSheet();
+  frame('out');
+  setTimeout(() => {
+    openSheet('out_of_clips', `<div class="appic" style="width:56px;height:56px;border-radius:14px"><img src="${LOGO}" alt="" style="width:34px"></div>
+      <h4>That’s all for now</h4><p class="sub">You’ve heard every clip we picked for you. Sign in and we’ll keep them coming.</p>
+      <div class="bens">
+        <div class="ben"><span class="ic"><img src="media/fig/spark.svg" alt=""></span>Fresh clips every day, picked for you</div>
+        <div class="ben"><span class="ic"><img src="media/fig/follow.svg" alt=""></span>Follow the creators and Stations you like</div>
+        <div class="ben"><span class="ic"><img src="media/fig/heart-red.svg" alt=""></span>Save every clip you like</div>
+      </div>
+      <button class="gbtn" data-signin="out_of_clips"><b>G</b>Continue with Google</button><button class="tbtn" data-replay>Listen again from the start</button>`);
+  }, sheetOn ? 380 : 0);
+}
+function replay() { closeSheet('replay'); log('replay_from_start'); const f = $('.slot[data-i="0"]', feed); f && f.scrollIntoView({behavior:'smooth'}); }
+document.addEventListener('click', e => { if (e.target.closest('[data-replay]')) replay(); });
 function openSignin(m) {
   S.shown['p' + m] = 1; save(); frame('signin10');
   const q = queue[cur] || {id:719}, st = S.followed || CL[q.id].station;
@@ -290,7 +328,7 @@ function handoff(source) {
   $('#hNo').onclick = () => closeSheet('handoff_skip');
 }
 function signedIn(source) {
-  closeSheet(); S.signedIn = true; S.heardAfter = 0; S.appDone = false; S.name = GOOGLE_NAME; save();
+  closeSheet(); S.signedIn = true; S.heardAfter = 0; S.appDone = false; S.name = GOOGLE_NAME; save(); extendFeed();
   log('signin_success', {source, carried_clips:S.heard, topics:S.picks, hearts:S.likes});
   onboarding();
 }
@@ -416,7 +454,7 @@ scrim.addEventListener('click', closeDrawer);
 function hideAll() { closeSheet(); closeDrawer(); $('#onb').classList.remove('on'); $('#fcard').classList.remove('on'); $('#gbar').classList.remove('on'); $('#tcard').classList.remove('on'); }
 function resetAll(entry) {
   hideAll(); A.pause(); A.removeAttribute('src'); started = false;
-  const os = S.os, demo = S.demo; S = fresh(); S.entry = entry || 'direct'; S.os = os; S.demo = demo; save();
+  const os = S.os, demo = S.demo, pool = S.pool; S = fresh(); S.entry = entry || 'direct'; S.os = os; S.demo = demo; S.pool = pool; save();
   renderFeed(); cookie(); showWelcome(); log('reset', {entry:S.entry});
 }
 function ensurePlaying() { $('#wc').classList.add('gone'); $$('.card.dimmed').forEach(x => x.classList.remove('dimmed')); if (!started) { started = true; if (cur < 0) cur = 0; play(); } }
@@ -434,11 +472,13 @@ const GO = {
   cookie() { S.cookie = false; save(); cookie(); frame('cookie'); },
   menu() { openDrawer(); },
   station() { ensurePlaying(); const s = $('.station', cardAt(cur)); s && s.animate([{boxShadow:'inset 0 0 0 2px #EA1C25'},{boxShadow:'inset 0 0 0 0 transparent'}], {duration:1400, iterations:2}); },
-  reset() { resetAll('direct'); }
+  reset() { resetAll('direct'); },
+  out() { hideAll(); S.pool = 10; S.signedIn = false; S.heard = 10; S.shown = {p5:1, p9:1}; seed(10); save(); renderFeed(); ensurePlaying(); setTimeout(() => { const e = $('.slot:last-child', feed); e && e.scrollIntoView(); }, 300); }
 };
 $$('[data-entry]').forEach(b => b.onclick = () => resetAll(b.dataset.entry));
 $$('[data-os]').forEach(b => b.onclick = () => { S.os = b.dataset.os; save(); });
 $$('[data-thr]').forEach(b => b.onclick = () => { S.demo = +b.dataset.thr === 3; save(); });
+$$('[data-pool]').forEach(b => b.onclick = () => { S.pool = +b.dataset.pool; save(); hideAll(); A.pause(); started = false; renderFeed(); showWelcome(); });
 $$('[data-j]').forEach(b => b.onclick = () => GO[b.dataset.j]());
 $('#demoBtn').onclick = () => $('.inspector').classList.toggle('on');
 

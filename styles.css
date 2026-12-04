@@ -276,3 +276,10 @@ pre{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:1
 .obox p{margin:0 0 6px;font:400 13.5px/19px Inter;color:#cfcfcf}
 .obox .onext{align-self:stretch;margin-top:6px}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* end card: guest has heard every curated clip */
+.card.endc{align-items:center;justify-content:center;text-align:center;gap:14px;padding:0 28px;background:#0c0c0c url(media/fig/post_bg.png) left top/cover no-repeat}
+.endc .elogo{width:64px;height:64px}
+.endc h2{margin:0;font:700 26px/1.15 Inter;color:#fff}
+.endc p{margin:0 0 6px;font:400 15px/21px Inter;color:#bdbdbd}
+.endc .gbtn,.endc .tbtn{align-self:stretch}
