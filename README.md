@@ -42,3 +42,12 @@ Then open http://localhost:8806.
 - `media/`: audio, Station art, Figma icons and the before-screenshots.
 
 Figma files: `uL41XU47oxn1lREi6Q1GW3` (Section 21 guest web, Section 26 V1 landing) and `jyvMEziVTXU52v1r597GBM` (onboarding 27:1132, topics 42:2001).
+
+## Scrims (5 Dec)
+
+Every popup and half sheet sits on a black scrim at 60% opacity. The scrim starts below the browser URL bar and covers the feed, the header and the bottom nav.
+
+- **Welcome card.** The scrim stays on until the user taps Play.
+- **App card.** Tapping the scrim counts as "Not now".
+- **Half sheets** (sign-in, topics, cookie settings) **and the menu.** Tapping the scrim closes them.
+- **Cookie bar.** It stays above the scrim, so the user can still tap it.

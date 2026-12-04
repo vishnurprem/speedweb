@@ -467,4 +467,14 @@ $$('.copy').forEach(b => b.onclick = () => navigator.clipboard.writeText($('#' +
 if (S.heard || S.signedIn) S.visits++;
 renderFeed(); cookie(); paint(); showWelcome(); route();
 log('page_view', {entry:S.entry, visit:S.visits});
+
+/* popup scrim: on whenever the welcome card or the app card is showing */
+(() => {
+  const ps = $('#pscrim'), wc = $('#wc'), fc = $('#fcard');
+  const sync = () => ps.classList.toggle('on', !wc.classList.contains('gone') || fc.classList.contains('on'));
+  new MutationObserver(sync).observe(wc, {attributes:true, attributeFilter:['class']});
+  new MutationObserver(sync).observe(fc, {attributes:true, attributeFilter:['class']});
+  ps.onclick = () => { if (fc.classList.contains('on')) $('#aNo')?.click(); };
+  sync();
+})();
 }
