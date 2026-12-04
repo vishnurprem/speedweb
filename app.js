@@ -252,9 +252,9 @@ function openSignin(m) {
   const q = queue[cur] || {id:719}, st = S.followed || CL[q.id].station;
   openSheet('signin_at_' + m, `${stillPlaying()}<h4>You’ve heard ${m} clips.<br>Keep the ones you like.</h4>
     <div class="bens">
-      <div class="ben"><span class="lt">${esc(st[0])}</span>${S.followed ? 'Keep following ' + esc(st) : 'Follow ' + esc(st)}</div>
-      <div class="ben"><span class="ic"><img src="media/fig/heart-red.svg" alt=""></span>${S.likes ? `Keep your ${S.likes} heart${S.likes > 1 ? 's' : ''}` : 'Keep every clip you heart'}</div>
-      <div class="ben"><span class="ic"><img src="media/fig/spark.svg" alt=""></span>${S.picks.length ? `Your ${S.picks.length} topics, on every device` : 'A feed tuned to what you played'}</div>
+      <div class="ben"><span class="ic"><img src="media/fig/follow.svg" alt=""></span>Follow the creators you like</div>
+      <div class="ben"><span class="lt">${esc(st[0])}</span>Follow Stations for their newest clips</div>
+      <div class="ben"><span class="ic"><img src="media/fig/heart-red.svg" alt=""></span>Save every clip you like</div>
     </div>
     <button class="gbtn" data-signin="signin_at_${m}"><b>G</b>Continue with Google</button><button class="tbtn" id="later">Not now</button>`);
   $('#later').onclick = () => closeSheet('not_now');
