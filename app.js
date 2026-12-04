@@ -190,17 +190,17 @@ function showWelcome() {
     frame('returning');
     html = `<img class="lg" src="${LOGO}" alt=""><h3>Welcome back${S.signedIn ? ', ' + esc(S.name) : ''}</h3>
       <p class="b">${S.signedIn ? 'Your feed is ready. Pick up where you left off.' : `You’ve heard ${S.heard} clips. Pick up where you left off.`}</p>
-      <div class="vring"><button class="vplay" id="wPlay"><span>${PLAY} Continue · ${mmss(c.dur)}</span></button></div>
+      <div class="vring"><button class="vplay" id="wPlay"><span>${PLAY} Continue</span></button></div>
       ${S.signedIn ? '' : '<button class="lnk" data-signin="welcome">Already have an account? <u>Sign in</u></button>'}`;
   } else if (first.shared) {
     frame('shared');
     html = `<div class="av">${SENDER[0]}</div><h3>${SENDER} sent you this</h3><p class="q">${esc(c.title)}</p><p class="m">${esc(c.creator)} · ${esc(c.station)} · ${mmss(c.dur)}</p>
-      <div class="vring"><button class="vplay" id="wPlay"><span>${PLAY} Play · ${mmss(c.dur)}</span></button></div><button class="lnk" tabindex="-1">No account needed to listen</button>`;
+      <div class="vring"><button class="vplay" id="wPlay"><span>${PLAY} Play</span></button></div><button class="lnk" tabindex="-1">No account needed to listen</button>`;
   } else {
     frame('welcome');
     html = `<img class="lg" src="${LOGO}" alt=""><h3>Spoken clips. Under a minute.</h3>
       <p class="b">Short audio clips from real people and Stations.</p>
-      <div class="vring"><button class="vplay" id="wPlay"><span>${PLAY} Play this clip · ${mmss(c.dur)}</span></button></div>
+      <div class="vring"><button class="vplay" id="wPlay"><span>${PLAY} Play this clip</span></button></div>
       <button class="lnk" data-signin="welcome">Already have an account? <u>Sign in</u></button>`;
   }
   w.innerHTML = html; w.classList.remove('gone');
