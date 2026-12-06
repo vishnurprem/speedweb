@@ -45,7 +45,7 @@ button{font-family:inherit;cursor:pointer}
 .hdr .ham{width:32px;height:36px;border:0;background:none;padding:0;display:grid;place-items:center}
 .hdr .logo{width:36px;height:36px}.hdr .wm{font:700 18px Inter;color:#fff;letter-spacing:-.01em}
 .signin{margin-left:auto;height:33px;padding:0 16px;border:0;border-radius:17px;background:#fff;color:#000;font:600 14px Inter}
-.feed{position:absolute;left:0;right:0;top:calc(var(--top) + 54px);bottom:64px;padding:0 8px 8px;z-index:1}
+.feed{position:absolute;left:0;right:0;top:calc(var(--top) + 54px);bottom:0;padding:0 8px 8px;z-index:1}
 .nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:2}
 .nav button{border:0;background:none;width:40px;height:40px;display:grid;place-items:center;padding:0}.nav svg{width:26px;height:26px}
 .nav .me{width:26px;height:26px;border-radius:50%;background:#444 url(../media/st4840.jpg) center/cover}
@@ -88,9 +88,9 @@ button{font-family:inherit;cursor:pointer}
 /* scrim, host, cookie */
 .scrim{position:absolute;left:0;right:0;top:var(--top);bottom:0;background:rgba(0,0,0,.6);z-index:10;opacity:0;pointer-events:none;transition:opacity .35s}
 .scrim.on{opacity:1;pointer-events:auto}
-.host{position:absolute;left:0;right:0;top:calc(var(--top) + 54px);bottom:64px;z-index:11;display:grid;place-items:center;padding:14px;pointer-events:none;container-type:size}
+.host{position:absolute;left:0;right:0;top:calc(var(--top) + 54px);bottom:0;z-index:11;display:grid;place-items:center;padding:14px;pointer-events:none;container-type:size}
 .host>*{pointer-events:auto}
-.cookie{position:absolute;left:12px;right:12px;bottom:76px;z-index:12;background:rgba(32,32,34,.97);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.25,1.15)}
+.cookie{position:absolute;left:12px;right:12px;bottom:14px;z-index:12;background:rgba(32,32,34,.97);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.25,1.15)}
 .cookie.on{opacity:1;transform:none;pointer-events:auto}
 .cookie p{flex:1;margin:0;font:400 12.5px/16px Inter;color:#cfcfcf}
 .cookie button{height:36px;min-width:72px;padding:0 14px;border-radius:18px;font:700 14px Inter;border:1.5px solid #fff;background:#3A3A3C;color:#fff;flex:none}
