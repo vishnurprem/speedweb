@@ -1,0 +1,527 @@
+/* ============================================================
+   SpeedRadio · welcome modal options (preview)
+   - One virtual clock drives every sequence and every CSS/WAAPI animation,
+     so Pause and 0.25×–2× work on all directions.
+   - Pressing the CTA starts the real clip immediately (inside the tap),
+     then the modal artwork transitions into the feed card.
+   - Cookie bar only appears after Play or dismiss. Neither counts as consent.
+   ============================================================ */
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const CL = window.CLIPS;
+const stage = $('#stage'), frame = $('#frame'), host = $('#host'), scrim = $('#scrim'), cookieEl = $('#cookie'), card = $('#card');
+const PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const PLAYR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#EA1C25"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const PLAYW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss = d => { const s = Math.round(d); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const st = id => `../media/st${id}.jpg`;
+
+/* ---------- deterministic randomness (same artwork every load) ---------- */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const bars = (n, base = 1.3) => Array.from({length:n}, () => `<i style="--d:${(base * (.75 + rnd() * .6)).toFixed(2)}s;--dl:-${(rnd() * 2).toFixed(2)}s"></i>`).join('');
+
+/* ---------- clock: speed + pause for sequences and animations ---------- */
+const clock = {t:0, rate:1, paused:false, q:[], gen:0, last:performance.now()};
+const after = (ms, fn) => { const g = clock.gen; clock.q.push({at:clock.t + ms, fn, g}); };
+function tick(now) {
+  const dt = Math.min(100, now - clock.last); clock.last = now;
+  if (!clock.paused) {
+    clock.t += dt * clock.rate;
+    const due = clock.q.filter(e => e.at <= clock.t); clock.q = clock.q.filter(e => e.at > clock.t);
+    due.forEach(e => { if (e.g === clock.gen) e.fn(); });
+  }
+  for (const a of stage.getAnimations({subtree:true})) {
+    if (a.playbackRate !== clock.rate) a.updatePlaybackRate ? a.updatePlaybackRate(clock.rate) : (a.playbackRate = clock.rate);
+    if (clock.paused && a.playState === 'running') a.pause();
+    else if (!clock.paused && a.playState === 'paused') a.play();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+/* ---------- brand textures generated once: starburst outlines + crumpled paper ---------- */
+function burstPath(R = 50, r = 27, n = 12, s0 = 5) { let sd = s0; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const pts = []; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2 - Math.PI / 2, rad = i % 2 ? r * (.85 + rr() * .3) : R * (.82 + rr() * .3); pts.push(`${(Math.cos(a) * rad).toFixed(1)},${(Math.sin(a) * rad).toFixed(1)}`); }
+  return 'M' + pts.join('L') + 'Z'; }
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+stage.style.setProperty('--crumple', svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='5' seed='8'/><feDiffuseLighting lighting-color='#fff' surfaceScale='9' diffuseConstant='1.15'><feDistantLight azimuth='225' elevation='34'/></feDiffuseLighting></filter><rect width='400' height='400' filter='url(#c)'/></svg>`));
+const torn = (sd, j = 1.4) => { const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const P = [];
+  for (let x = 0; x <= 100; x += 6) P.push(`${x}% ${(rr() * j).toFixed(1)}%`); for (let y = 6; y <= 100; y += 8) P.push(`${(100 - rr() * j).toFixed(1)}% ${y}%`);
+  for (let x = 100; x >= 0; x -= 6) P.push(`${x}% ${(100 - rr() * j).toFixed(1)}%`); for (let y = 94; y > 0; y -= 8) P.push(`${(rr() * j).toFixed(1)}% ${y}%`);
+  return `clip-path:polygon(${P.join(',')})`; };
+const rmOn = () => stage.classList.contains('rm') || (matchMedia('(prefers-reduced-motion: reduce)').matches && !stage.classList.contains('motion'));
+const stageScale = () => stage.getBoundingClientRect().width / stage.offsetWidth || 1;
+
+/* fly one element onto another (shared-element transition) */
+function flyTo(el, target, {dur = 520, fit = 'contain', fade = false, scale} = {}) {
+  if (!el || !target) return Promise.resolve();
+  const k = stageScale(), a = el.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const dx = (b.left + b.width / 2 - (a.left + a.width / 2)) / k, dy = (b.top + b.height / 2 - (a.top + a.height / 2)) / k;
+  const s = scale ?? (fit === 'cover' ? Math.max(b.width / a.width, b.height / a.height) : Math.min(b.width / a.width, b.height / a.height));
+  return el.animate([{transform:'translate(0,0) scale(1)', opacity:1}, {transform:`translate(${dx}px,${dy}px) scale(${s})`, opacity:fade ? 0 : 1}],
+    {duration:dur, easing:'cubic-bezier(.65,0,.25,1)', fill:'forwards', composite:'add'}).finished.catch(() => {});
+}
+const anim = (el, kf, o) => el ? el.animate(kf, {fill:'forwards', easing:'cubic-bezier(.6,0,.3,1)', ...o}).finished.catch(() => {}) : Promise.resolve();
+
+/* ---------- sound effects: only after a tap, only if switched on ---------- */
+let snd = false, actx = null;
+function sfx(type) {
+  if (!snd) return;
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
+  const t = actx.currentTime, g = actx.createGain(); g.connect(actx.destination);
+  if (type === 'impact') {
+    const o = actx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .32);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.55, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(g); o.start(t); o.stop(t + .42);
+  } else if (type === 'tap') {
+    const o = actx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(440, t + .06);
+    g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); o.connect(g); o.start(t); o.stop(t + .1);
+  } else if (type === 'whoosh') {
+    const b = actx.createBuffer(1, actx.sampleRate * .45, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const s = actx.createBufferSource(); s.buffer = b; const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3200, t + .4); g.gain.setValueAtTime(.35, t);
+    s.connect(f); f.connect(g); s.start(t);
+  }
+}
+
+/* ---------- the feed card behind the modal (real clip, real captions) ---------- */
+const A = new Audio(); A.preload = 'auto';
+let cueList = [], cardId = 14713;
+const parseVtt = v => v.split(/\n\n+/).map(b => { const m = b.match(/(\d+):(\d+):(\d+)[,.](\d+)\s*-->.*\n([\s\S]+)/); return m ? {a:+m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000, x:m[5].replace(/\n/g, ' ').trim()} : null; }).filter(Boolean);
+function loadCard(id) {
+  cardId = id; const c = CL[id]; cueList = parseVtt(c.vtt);
+  card.innerHTML = `<div class="c-head"><div class="c-tt"><h2>${esc(c.title)}</h2><div class="tags">${c.tags.map(esc).join('  ')}</div></div><button class="c-more" aria-label="More"><img src="../media/fig/more.svg" alt=""></button></div>
+    <div class="c-body"><div class="lyr"><div class="caps"><img class="ai" src="../media/audio-indicator.gif" alt=""><div class="win"><p class="l2"></p><p class="l1"></p><p class="l0">${esc(cueList[0] ? cueList[0].x : '')}</p></div></div>
+      <div class="creator"><i></i><span><b>by</b> ${esc(c.creator)}</span></div></div>
+      <div class="acts"><div><img src="../media/fig/heart.svg" alt="">1.2K</div><div><img src="../media/fig/response.svg" alt="">60</div><div><img src="../media/fig/whatsapp.svg" alt="">20</div></div></div>
+    <div class="player"><div class="trk"><i></i></div><button class="spd">1x</button></div>
+    <div class="station"><div class="si"><b>${esc(c.station)}</b><span>${esc(c.stationDesc)}</span></div><img class="sti" src="${st(id)}" alt=""></div>
+    <div class="tapz"></div><button class="pbtn" aria-label="Play">${PLAY.replace('18', '34').replace('18', '34').replace('currentColor', '#fff')}</button>`;
+  if (!A.src.endsWith(`/${id}.mp3`)) A.src = `../media/${id}.mp3`;
+  A.currentTime = 0; card.classList.add('paused'); card.classList.remove('playing');
+  $('.pbtn', card).onclick = () => playCard(); $('.tapz', card).onclick = () => A.paused ? playCard() : (A.pause(), card.classList.add('paused'));
+}
+function playCard() { A.play().catch(() => {}); card.classList.remove('paused'); card.classList.add('playing'); }
+A.addEventListener('timeupdate', () => {
+  const tr = $('.trk i', card); if (tr) tr.style.width = (A.currentTime / (A.duration || CL[cardId].dur) * 100) + '%';
+  let k = -1; for (let j = 0; j < cueList.length; j++) if (A.currentTime >= cueList[j].a) k = j;
+  const l0 = $('.l0', card); if (!l0 || k < 0 || l0.dataset.k == k) return;
+  l0.dataset.k = k; l0.style.opacity = 0;
+  setTimeout(() => { l0.textContent = cueList[k].x; $('.l1', card).textContent = k > 0 ? cueList[k - 1].x : ''; $('.l2', card).textContent = k > 1 ? cueList[k - 2].x : ''; l0.style.opacity = 1; }, 120);
+});
+A.addEventListener('ended', () => card.classList.add('paused'));
+
+/* ---------- real content used by the directions (caption lines from live clips) ---------- */
+const LINES = [
+  {id:14713, x:'My journaling practice is I DM with my soul every morning.'},
+  {id:8632, x:'Sound directors love using vegetables to create horror movie noises.'},
+  {id:14627, x:'The tragedy of the commons is where you have a commons…'},
+  {id:719, x:'It’s truly empty calories.'},
+  {id:3822, x:'It feels really good and it works both my upper and lower abs.'}
+];
+const meta = id => `${esc(CL[id].station)} · ${mmss(CL[id].dur)}`;
+const ctaRed = (label = 'Play this clip') => `<button class="vplay cta ctaIn">${PLAY}<span>${label}</span></button>`;
+const signIn = '<button class="lnk">Already have an account? <u>Sign in</u></button>';
+const X = '<button class="x" aria-label="Close">×</button>';
+
+/* ---------- the seven directions ---------- */
+const V = [
+{ id:'orig', tag:'Live', name:'Original', line:'What speedradio.com shows today.',
+  why:'<p><b>Today’s modal.</b> Clear and quick, but static. It says what SpeedRadio is without showing it.</p>',
+  html:() => `<div class="m-orig"><img class="lg" src="logo.png" alt=""><h3>Spoken clips. Under a minute.</h3><p>Short audio clips from real people and Stations.</p>${ctaRed()}${signIn}</div>` },
+
+{ id:'d1', tag:'D1', name:'Live voices', line:'The burst talks; real caption lines type in.',
+  why:'<p><b>Show, don’t tell.</b> The logo pulses like a speaker while real lines from live clips appear word by word, with the creator and Station. Without any sound it already reads as “real people talking”.</p><p><b>Extends to:</b> ads and stories (rotating real quotes), email headers.</p>',
+  html:() => `<div class="m-d1">${X}<div class="d1-spk"><span class="rip"></span><span class="rip"></span><span class="rip"></span><img class="burst" src="logo.png" alt=""></div>
+    <div class="d1-live"><i></i>Real voices on SpeedRadio</div><div class="d1-tick" aria-live="polite"></div>
+    <h3>Spoken clips. Under a minute.</h3><p class="sub">Short audio clips from real people and Stations.</p>${ctaRed()}${signIn}</div>`,
+  enter(h) {
+    const box = $('.d1-tick', h); let i = 0;
+    const show = () => {
+      const L = LINES[i % LINES.length], c = CL[L.id]; const old = $('.d1-sl:not(.gone)', box); if (old) { old.classList.add('gone'); setTimeout(() => old.remove(), 600); }
+      const words = L.x.split(' ');
+      const sl = document.createElement('div'); sl.className = 'd1-sl';
+      sl.innerHTML = `<p class="d1-ln">“${words.map((w, k) => `<span style="animation-delay:${(k * .075).toFixed(3)}s">${esc(w)}</span>`).join(' ')}”</p>
+        <div class="d1-who" style="animation-delay:${(words.length * .075 + .1).toFixed(2)}s"><img src="${st(L.id)}" alt=""><div><b>${esc(c.creator)}</b><small>${meta(L.id)}</small></div><span class="wv">${bars(9, 1.1)}</span></div>`;
+      box.appendChild(sl); i++;
+      if (!rmOn()) after(3900, show);
+    };
+    show();
+  },
+  exit(h) { return Promise.all([flyTo($('.burst', h), $('.ai', card), {dur:560}), anim($('.m-d1', h), [{opacity:1}, {opacity:0, transform:'scale(.96)'}], {duration:480, delay:120})]); } },
+
+{ id:'d2', tag:'D2', name:'Email-style kinetic', line:'Comic bubble, words slam in, like our emails.',
+  why:'<p><b>Our campaign look, live.</b> Same colour wash, halftone and comic bubble as the lifecycle emails. The tagline slams in word by word, so the first visit feels like the brand people saw in their inbox or an ad.</p><p><b>Extends to:</b> every email, social posts, App Store art.</p>',
+  html:() => `<div class="m-d2 shake">${X}<div class="d2-art">
+      <div class="d2-bw"><div class="d2-sh"></div><div class="d2-bub"><span class="d2-w" style="animation-delay:.35s">Spoken.</span><span class="d2-w" style="animation-delay:.68s">Clips.</span><span class="d2-w r" style="animation-delay:1.0s">Under a minute.</span>
+        <svg class="d2-tail" viewBox="0 0 52 38"><path d="M2 0 L48 36 L30 0 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><rect x="0" y="-6" width="34" height="8" fill="#fff"/></svg></div></div>
+      <img class="d2-burst" src="logo.png" alt="">
+      <svg class="d2-spark" style="right:6px;top:0;animation-delay:1.3s" viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z" fill="#FFD23C"/></svg>
+      <svg class="d2-spark" style="left:30px;bottom:6px;width:14px;height:14px;animation-delay:1.7s" viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z" fill="#FFD23C"/></svg>
+      <svg class="d2-spark" style="right:30px;bottom:0;width:12px;height:12px;animation-delay:2.1s" viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z" fill="#fff"/></svg>
+    </div><p class="sub">Short audio clips from real people and Stations.</p>
+    <button class="wcta cta ctaIn">${PLAY}<span>Play this clip</span></button>${signIn}</div>`,
+  exit(h) { return Promise.all([flyTo($('.d2-bw', h), $('.win', card), {dur:560, fade:true}), anim($('.m-d2', h), [{opacity:1}, {opacity:0}], {duration:420, delay:160})]); } },
+
+{ id:'d3', tag:'D3', name:'Clip deck preview', line:'Real clip cards fan out and auto-swipe.',
+  why:'<p><b>Preview the product.</b> A small deck of real clips swipes on its own, so people see what the feed is (title, Station, duration) before they tap. Play opens the clip that’s on top.</p><p><b>Extends to:</b> App Store screenshots, carousel ads.</p>',
+  deck:[14713, 8632, 3822, 14627, 719],
+  html() { return `<div class="m-d3">${X}<div class="d3-chip">${PLAYW.replace('#fff', '#bdbdbd')} Swipe through real voices</div>
+    <div class="d3-deck">${this.deck.map((id, k) => `<div class="d3-c p${Math.min(k, 3)} deal" data-id="${id}" style="animation-delay:${(.08 + (3 - Math.min(k, 3)) * .09).toFixed(2)}s"><img src="${st(id)}" alt="">
+      <div class="top"><span>${esc(CL[id].station)}</span><em>${mmss(CL[id].dur)}</em></div><div class="bot"><b>${esc(CL[id].title)}</b><small>by ${esc(CL[id].creator)}</small><span class="wv">${bars(14, 1.1)}</span></div></div>`).join('')}
+      <div class="d3-hand"><svg width="18" height="18" viewBox="0 0 24 24" fill="#111"><path d="M12 4l6 7h-4v9h-4v-9H6z"/></svg></div></div>
+    <h3>Spoken clips. Under a minute.</h3><p class="sub">Short audio clips from real people and Stations.</p>${ctaRed()}${signIn}</div>`; },
+  enter(h) {
+    if (rmOn()) return;
+    const cycle = () => {
+      const cs = $$('.d3-c', h); const top = cs.find(c => c.classList.contains('p0')); if (!top) return;
+      top.classList.remove('deal'); top.classList.add('away');
+      setTimeout(() => { const deck = $('.d3-deck', h); if (!deck) return; top.classList.remove('away'); top.style.transition = 'none'; deck.insertBefore(top, deck.firstChild); restack(h); requestAnimationFrame(() => top.style.transition = ''); }, 520);
+      const order = cs.filter(c => c !== top); order.forEach((c, k) => { c.className = `d3-c p${Math.min(k, 3)}`; });
+      after(2700, cycle);
+    };
+    after(2400, cycle);
+  },
+  clip: h => +($('.d3-c.p0', h) || {dataset:{id:14713}}).dataset.id,
+  exit(h) { const top = $('.d3-c.p0', h); return Promise.all([flyTo(top, card, {dur:560, fit:'contain'}), anim($('.m-d3', h), [{opacity:1}, {opacity:0}], {duration:420, delay:200})]); } },
+
+{ id:'d4', tag:'D4', name:'3-beat explainer', line:'Story-style: voices, under a minute, swipe.',
+  why:'<p><b>Teach the model in 8 seconds.</b> Three story beats auto-advance: real voices → under a minute → swipe for the next. Tap left or right to skip. Play is always there.</p><p><b>Extends to:</b> Instagram story ads, onboarding.</p>',
+  html:() => `<div class="m-d4">${X}<div class="d4-bars"><span class="on"><i></i></span><span><i></i></span><span><i></i></span></div>
+    <div class="d4-stage"><button class="d4-tap l" aria-label="Previous"></button><button class="d4-tap r" aria-label="Next"></button>
+      <div class="d4-beat on"><div class="vis"><div class="d4-voices"><div class="d4-av"><img src="${st(3822)}" alt=""></div><span class="wv">${bars(7)}</span><div class="d4-av"><img src="${st(14713)}" alt=""></div><span class="wv">${bars(7)}</span><div class="d4-av"><img src="${st(8632)}" alt=""></div></div>
+        <div class="d4-names">rosetti · sagegadget · pixelpirate7</div></div><h3>Real people. Real voices.</h3><p>Creators and Stations sharing stories, ideas and takes.</p></div>
+      <div class="d4-beat"><div class="vis"><div class="d4-timer"><svg viewBox="0 0 150 150"><circle class="tr" cx="75" cy="75" r="65"/><circle class="ta" cx="75" cy="75" r="65"/></svg><b></b><small>OF 1:00</small></div></div><h3>Every clip, under a minute.</h3><p>Get the point, then the next one.</p></div>
+      <div class="d4-beat"><div class="vis"><div class="d4-ph"><div class="mc" style="background-image:url(${st(14713)})"></div><div class="mc" style="background-image:url(${st(8632)})"></div><span class="fg"></span></div></div><h3>Swipe up for more.</h3><p>A new voice with every swipe. No sign-up to start.</p></div>
+    </div>${ctaRed()}${signIn}</div>`,
+  enter(h) {
+    let b = 0; const beats = $$('.d4-beat', h), bs = $$('.d4-bars span', h); const BEAT = 2800;
+    const go = n => { b = Math.max(0, Math.min(2, n)); beats.forEach((e, k) => { e.classList.toggle('on', k === b); e.classList.toggle('prev', k < b); });
+      bs.forEach((e, k) => { e.className = k < b ? 'done' : k === b ? 'on' : ''; const i = e.firstElementChild; i.style.animation = 'none'; i.offsetWidth; i.style.animation = ''; });
+      if (b === 2) setTimeout(() => bs[2].className = 'done', BEAT); };
+    let token = 0; const auto = () => { const t = ++token; after(BEAT, () => { if (t === token && b < 2) { go(b + 1); auto(); } }); };
+    $('.d4-tap.l', h).onclick = () => { go(b - 1); auto(); }; $('.d4-tap.r', h).onclick = () => { go(b + 1); auto(); };
+    h.style.setProperty('--beat', BEAT + 'ms');
+    if (!rmOn()) auto();
+  } },
+
+{ id:'d5', tag:'D5', name:'The 60-Second Universe', line:'A giant 60 becomes a speaking waveform.',
+  why:'<p><b>Own the minute.</b> A huge “60” lands with a speaker pulse, real Station art, quotes and durations spin out from behind it, and the ring turns into a talking waveform. The orbit takes exactly 60 seconds to go round once.</p><p><b>Headline:</b> “A little time. A lot to hear.” Play contracts the waveform into the player.</p><p><b>Extends to:</b> a campaign system: the 60 works on billboards, App Store art, video bumpers and email headers.</p>',
+  clip:() => 14713, copy:'a',
+  html() {
+    seed = 11;
+    const W = Array.from({length:72}, (_, i) => `<span class="b" style="--a:${i * 5}deg"><i style="--h:${(5 + rnd() * 8).toFixed(1)}cqi;--d:${(.9 + rnd() * .8).toFixed(2)}s;--dl:-${(rnd() * 2).toFixed(2)}s;--bi:${(1.1 + i * .006).toFixed(3)}s"></i></span>`).join('');
+    const SP = `<svg class="d5-sp" viewBox="0 0 36 28"><path d="M3 3h30v16H15l-7 7v-7H3z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+    const items = [
+      {a:326, r:45, e:.42, z:9, h:`<div class="d5-disc" style="--z:9px"><img src="${st(3822)}" alt=""></div>`},
+      {a:0, r:41, e:.62, h:`<span class="d5-cap rot"><span>“I DM with my soul every morning.”<small>${meta(14713)}</small></span><span>“It’s truly empty calories.”<small>${meta(719)}</small></span><span>“The commons gets destroyed.”<small>${meta(14627)}</small></span></span>`},
+      {a:36, r:45, e:.5, z:7, h:`<div class="d5-disc" style="--z:7px"><img src="${st(8632)}" alt=""></div>`},
+      {a:68, r:40, e:.9, h:`<span class="d5-dur">0:38</span>`},
+      {a:102, r:42, e:.75, h:`<span class="d5-tag">#personalgrowth</span>`},
+      {a:142, r:45, e:.55, z:11, h:`<div class="d5-disc" style="--z:11px"><img src="${st(14713)}" alt=""></div>`},
+      {a:184, r:41, e:1.0, h:`<span class="d5-cap">“Sound directors love using vegetables…”<small>${meta(8632)}</small></span>`},
+      {a:226, r:45, e:.45, z:8, h:`<div class="d5-disc" style="--z:8px"><img src="${st(719)}" alt=""></div>`},
+      {a:258, r:40, e:.95, h:`<span class="d5-dur">0:12</span>`},
+      {a:292, r:42, e:.8, h:`<span class="d5-tag">#science</span>`}
+    ].map(o => { const rad = (o.a - 90) * Math.PI / 180, x = 50 + Math.cos(rad) * o.r, y = 50 + Math.sin(rad) * o.r;
+      return `<div class="d5-it" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--e:${o.e}s;--fx:${(50 - x).toFixed(1)}cqi;--fy:${(50 - y).toFixed(1)}cqi"><div class="in"><div class="cr">${o.h}</div></div></div>`; }).join('');
+    return `<div class="m-d5">${X}<div class="grid"></div><div class="ht"></div>
+      <div class="d5-brand"><img src="logo.png" alt="">SpeedRadio</div>
+      <div class="d5-uni"><div class="d5-sq"><span class="d5-pulse"></span><span class="d5-pulse p2"></span><span class="d5-ring"></span>
+        <div class="d5-orbit">${items}</div><div class="d5-wave">${W}</div><div class="d5-60"><b>60</b></div></div></div>
+      <div class="d5-copy">${this.copy === 'b'
+        ? `<h3 class="d5-h"><span class="ln"><span>Spoken clips.</span></span><span class="ln"><span>Under a minute.</span></span></h3><p class="d5-sub">Short audio clips from real people and Stations.</p>`
+        : `<h3 class="d5-h"><span class="ln"><span>A little time.</span></span><span class="ln"><span>A lot to hear.</span></span></h3><p class="d5-tl">Spoken clips. Under a minute.</p>`}
+        <button class="d5-cta cta ctaIn"><span class="pi">${PLAYR}</span>Press play</button>${signIn}</div>
+      <div class="grain"></div></div>`;
+  },
+  enter(h) {
+    const m = $('.m-d5', h);
+    const par = (x, y) => { m.style.setProperty('--px', x.toFixed(2)); m.style.setProperty('--py', y.toFixed(2)); };
+    m.addEventListener('pointermove', e => { const r = m.getBoundingClientRect(); par((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
+    const ori = e => { if (e.gamma != null && h.isConnected) par(Math.max(-1, Math.min(1, e.gamma / 25)), Math.max(-1, Math.min(1, (e.beta - 40) / 25))); };
+    window.addEventListener('deviceorientation', ori); h._cleanup = () => window.removeEventListener('deviceorientation', ori);
+    if (rmOn()) return;
+    /* countdown 60 → 0: one tick a second, the burst flashes every 5 s, and 0 becomes the spirited logo */
+    const sq = $('.d5-sq', h), num = $('.d5-60 b', h), wbars = $$('.d5-wave .b', h); let n = 60;
+    const flash = () => { const fl = document.createElement('img'); fl.className = 'd5-flash'; fl.src = 'logo.png'; fl.alt = ''; sq.appendChild(fl); num.classList.add('dim'); after(800, () => { fl.remove(); num.classList.remove('dim'); }); };
+    const step = () => {
+      if (!h.isConnected) return; n--;
+      const off = Math.round((60 - n) / 60 * wbars.length); wbars.forEach((b, k) => b.classList.toggle('off', k < off));
+      if (n === 0) { num.style.visibility = 'hidden'; wbars.forEach(b => { b.classList.remove('off'); b.classList.add('hot'); });
+        const f = document.createElement('div'); f.className = 'd5-fin'; f.innerHTML = '<span class="rays"></span><img src="logo.png" alt="SpeedRadio">'; sq.appendChild(f); sfx('impact'); return; }
+      num.textContent = n; num.classList.remove('tk'); void num.offsetWidth; num.classList.add('tk');
+      if (this.flashes !== false && n % 5 === 0) flash();
+      after(1000, step);
+    };
+    if (this.flashes !== false) after(2300, flash); after(3200, step);
+  },
+  exit(h) {
+    const k = stageScale();
+    const outs = $$('.d5-it', h).map(it => { const r = it.getBoundingClientRect(), c = $('.d5-sq', h).getBoundingClientRect();
+      const dx = (r.left + r.width / 2 - (c.left + c.width / 2)) / k, dy = (r.top + r.height / 2 - (c.top + c.height / 2)) / k;
+      return anim(it, [{transform:'translate(0,0)', opacity:1}, {transform:`translate(${dx * 1.6}px,${dy * 1.6}px)`, opacity:0}], {duration:460, composite:'add', easing:'cubic-bezier(.5,0,.75,0)'}); });
+    return Promise.all([...outs,
+      anim($('.d5-fin', h), [{opacity:1}, {opacity:0, transform:'scale(1.8)'}], {duration:420}),
+      anim($('.d5-60 b', h), [{transform:'scale(1)', opacity:1}, {transform:'scale(2.6)', opacity:0}], {duration:480, composite:'add'}),
+      flyTo($('.d5-wave', h), $('.ai', card), {dur:600}),
+      anim($('.d5-copy', h), [{opacity:1}, {opacity:0, transform:'translateY(20px)'}], {duration:300}),
+      anim($('.m-d5', h), [{background:'#0a0a0a'}, {background:'rgba(10,10,10,0)', boxShadow:'none'}], {duration:520, delay:120})]);
+  } },
+
+{ id:'d6', tag:'D6', name:'The conversation has already started', line:'A real exchange unfolds on a red collage.',
+  why:'<p><b>Walk into a conversation.</b> Two voices from a real clip (Heavy Days Real Talk) trade a question and an answer in comic bubbles, then other real quotes, topics and durations pile into a red editorial collage. It makes people curious, like they’ve just missed something.</p><p><b>Headline:</b> “The world is talking. Hear what it has to say.” Start listening plays that same clip, and the answer bubble moves into the captions.</p><p><b>Extends to:</b> social and out-of-home campaigns, Talkback promos once Talkback content is available.</p>',
+  clip:() => 14098,
+  html() {
+    seed = 23;
+    const q = 'You want to know what the diagnosis of narcissistic personality disorder is.'.split(' ');
+    const a = 'So it is a stable, persistent pattern of personality functioning…'.split(' ');
+    const words = (ws, e) => ws.map((w, k) => `<span style="animation-delay:${(e + .18 + k * .045).toFixed(3)}s">${esc(w)}</span>`).join(' ');
+    return `<div class="m-d6">${X}<div class="ht"></div>
+      <div class="d6-col">
+        <div class="d6-paper" style="left:28cqw;right:2cqw;top:2cqh;height:30cqh;--r:-2.5deg;--r0:-8deg;--e:.05s"></div>
+        <div class="d6-paper" style="left:2cqw;right:30cqw;top:35cqh;height:28cqh;--r:2deg;--r0:6deg;--e:.55s;background:#111"></div>
+        <div class="d6-spk a talkA" style="--e:.05s"><div class="face"><img src="${st(14098)}" alt=""><span class="wv">${bars(6, 1)}</span></div><span class="lab">Voice 1</span></div>
+        <div class="d6-bub a" style="--e:.22s;--se:${(.4 + q.length * .045).toFixed(2)}s">“${words(q, .22)}”<small>${meta(14098)}</small></div>
+        <div class="d6-spk b talkB" style="--e:.55s"><div class="face"><img src="${st(14098)}" alt="" style="object-position:30% 20%;transform:scale(1.4)"><span class="wv">${bars(6, 1)}</span></div><span class="lab">Voice 2</span></div>
+        <div class="d6-bub b" style="--e:.75s;--se:${(.95 + a.length * .045).toFixed(2)}s">“${words(a, .75)}”<small>Same clip · the answer</small></div>
+        <div class="d6-frag drift" style="left:4cqw;top:69cqh;--e:1.25s;--r:-3deg;--r0:-12deg;--fx:-10cqw"><div class="d6-strip">“Sound directors love using vegetables to create horror movie noises.”<small>${meta(8632)}</small></div></div>
+        <div class="d6-frag drift" style="right:4cqw;top:72cqh;--e:1.45s;--r:3deg;--r0:10deg;--fx:10cqw"><div class="d6-strip" style="max-width:40cqw">“It’s truly empty calories.”<small>${meta(719)}</small></div></div>
+        <div class="d6-frag" style="left:52cqw;top:66cqh;--e:1.6s;--r:-6deg"><span class="d6-dur">${mmss(CL[719].dur)}</span></div>
+        <div class="d6-frag" style="left:6cqw;top:91cqh;--e:1.75s;--r:2deg"><span class="d6-tag">#personalgrowth</span></div>
+        <div class="d6-frag" style="left:44cqw;top:92cqh;--e:1.85s;--r:-2deg"><span class="d6-tag" style="background:#fff;color:#111">#science</span></div>
+        <div class="d6-frag drift" style="right:7cqw;top:89cqh;--e:1.95s"><div class="d6-mini"><img src="${st(8632)}" alt=""></div></div>
+      </div>
+      <div class="d6-copy"><h3 class="d6-h"><span class="ln"><span style="--e:2.1s">Spoken clips.</span></span></h3>
+        <p class="d6-h2"><span class="ln"><span style="--e:2.28s">Under a minute.</span></span></p>
+        <p class="d6-tl">Short audio clips from real people and Stations.</p>
+        <button class="d6-cta cta ctaIn"><span class="pi">${PLAYW}</span>Start listening</button>${signIn}</div>
+      <div class="grain"></div></div>`;
+  },
+  exit(h) {
+    return Promise.all([flyTo($('.d6-bub.b', h), $('.win', card), {dur:600}), flyTo($('.d6-spk.a .face', h), $('.sti', card), {dur:600}),
+      anim($('.d6-col', h), [{opacity:1}, {opacity:.0}], {duration:420, delay:200}), anim($('.d6-copy', h), [{opacity:1}, {opacity:0, transform:'translateY(24px)'}], {duration:300}),
+      anim($('.m-d6', h), [{background:'#EA1C25'}, {background:'rgba(234,28,37,0)', boxShadow:'none'}], {duration:520, delay:160})]);
+  } }
+];
+
+/* ---------- round 3: Vishnu's edits + new looks (all kept side by side) ---------- */
+{
+  const at = id => V.findIndex(v => v.id === id);
+  const d5 = V[at('d5')];
+  d5.why = '<p><b>Own the minute.</b> A huge “60” lands with a speaker pulse; real Station art, quotes and durations spin out from behind it. Then it <b>counts down 60 → 0</b>: the ring switches off a bar at a time, the burst logo flashes at every 5 seconds, and at 0 the number becomes the spirited SpeedRadio burst.</p><p><b>Your edit:</b> SpeedRadio lockup on top, no corner labels, no “SECONDS”.</p><p><b>Extends to:</b> billboards, App Store art, video bumpers, email headers.</p>';
+  d5.line = 'Counts down 60 → 0; logo every 5 s, burst at 0.';
+  const d5b = {...d5, id:'d5b', tag:'D5·B', name:'60-Second Universe · tagline', copy:'b', flashes:false, line:'Same countdown, no logo flashes; burst only at 0.',
+    why:'<p><b>Your edit (88:13737):</b> the countdown universe with the tagline as the headline and the short description underneath.</p>'};
+  V.splice(at('d5') + 1, 0, d5b);
+
+  const D1B = [14627, 8632, 14713, 719, 14870, 3822];   /* person-free Stations only */
+  const d1b = { id:'d1b', tag:'D1·B', name:'Live voices · caption card', line:'Your edit: app-style captions on top, dark panel below.',
+    why:'<p><b>Your edit (88:11559).</b> The talking burst sits on the feed pattern above a live caption card that scrolls real lines exactly like the app’s lyric captions. The red panel below carries the tagline and Play.</p>',
+    clip:h => +($('.d1b-deck .d1b-card:last-of-type', h)?.dataset.id) || D1B[0],
+    html() { return `<div class="m-d1b">${X}<div class="d1b-art"><div class="d1-spk"><span class="rip"></span><span class="rip"></span><span class="rip"></span><img class="burst" src="logo.png" alt=""></div>
+      <div class="d1-live"><i></i>Real voices on SpeedRadio</div>
+      <div class="d1b-deck">${this.deck ? '<span class="d1b-ghost g2"></span><span class="d1b-ghost g1"></span>' : ''}</div></div>
+      <div class="d1b-foot"><h3>Spoken clips.<br>Under a minute.</h3><p class="sub">Short audio clips from real people and Stations.</p>${ctaRed()}${signIn}</div></div>`; },
+    enter(h) {
+      /* a few caption lines per clip, then the card tilts back in 3D and the next real clip swings forward */
+      const deck = $('.d1b-deck', h); let ci = 0, cur;
+      const chunksOf = id => { const w = parseVtt(CL[id].vtt).map(c => c.x).join(' ').split(' '), out = []; for (let i = 0; i < w.length; i += 4) out.push(w.slice(i, i + 4).join(' ')); return out; };
+      const build = id => { const c = document.createElement('div'); c.className = 'd1b-card'; c.dataset.id = id;
+        c.innerHTML = `<img class="ai" src="../media/audio-indicator.gif" alt=""><div class="d1b-win" aria-live="polite"><p class="k0">${esc(chunksOf(id)[0])}</p></div><small>${esc(CL[id].creator)} · ${meta(id)}</small>`; deck.appendChild(c); return c; };
+      const run = c => { const ch = chunksOf(+c.dataset.id), win = $('.d1b-win', c); let k = 1, n = 0;
+        const mk = (cls, t) => { const p = document.createElement('p'); p.className = cls; p.textContent = t; win.appendChild(p); };
+        win.innerHTML = ''; mk('k1', ''); mk('k0', ch[0]); mk('kn', ch[1] || '');
+        if (rmOn()) return;
+        const step = () => { if (!h.isConnected || c !== cur) return;
+          const map = {k2:'kx', k1:'k2', k0:'k1', kn:'k0'}; $$('p', win).forEach(p => { if (p.className === 'kx') p.remove(); else p.className = map[p.className]; });
+          if (this.deck && ++n >= 4) { after(1300, swap); return; }
+          k = (k + 1) % ch.length; mk('kn', ch[k]); after(1500, step); };
+        after(1500, step); };
+      const swap = () => { if (!h.isConnected) return; const old = cur; ci = (ci + 1) % D1B.length; cur = build(D1B[ci]);
+        const ease = 'cubic-bezier(.22,1,.36,1)';
+        old.style.zIndex = 2; cur.style.zIndex = 1;
+        old.animate([{transform:'none', opacity:1}, {transform:'translate3d(0,8px,30px) rotateX(-8deg)', opacity:1, offset:.2}, {transform:'translate3d(0,30px,60px) rotateX(-20deg)', opacity:0, offset:.5}, {transform:'translate3d(0,70px,90px) rotateX(-34deg)', opacity:0}],
+          {duration:560, easing:'cubic-bezier(.45,0,.75,.35)', fill:'forwards'}).finished.then(() => { old.remove(); cur.style.zIndex = 2; }).catch(() => {});
+        cur.animate([{transform:'translate3d(0,-14px,-70px)', opacity:.35, filter:'brightness(.55)'}, {transform:'none', opacity:1, filter:'brightness(1)'}],
+          {duration:760, delay:200, easing:ease, fill:'backwards'});
+        [...cur.children].forEach(el => el.animate([{opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'none'}], {duration:380, delay:400, easing:ease, fill:'backwards'}));
+        $$('.d1b-ghost', h).forEach((g, k) => g.animate([{transform:'translateY(0)', opacity:1}, {transform:`translateY(${6 + k * 4}px)`, opacity:.6}, {transform:'translateY(0)', opacity:1}], {duration:820, delay:80 + k * 70, easing:ease}));
+        sfx('whoosh'); after(520, () => run(cur)); };
+      cur = build(D1B[0]); run(cur);
+    } };
+  V.splice(at('d1') + 1, 0, d1b);
+  const d1d = {...d1b, id:'d1d', tag:'D1·D', name:'Live voices · 3D clip deck', deck:true, line:'D1·B, but a new clip tilts in every few caption lines.',
+    why:'<p><b>D1·B with a deck.</b> The caption card shows a few lines of one real clip, then tilts back into the distance while the next clip swings forward from the stack behind it. Six Stations rotate (no person-named Stations). Play plays whichever clip is on screen.</p>'};
+  V.splice(at('d1b') + 1, 0, d1d);
+
+  const FAN = [14713, 3822, 14627, 14870, 719];   /* Weekly Minute email hero order; 4840 swapped for 719 (no person-named Stations) */
+  const SPK = '<svg viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z" fill="#fff"/></svg>';
+  const d1c = { id:'d1c', tag:'D1·C', name:'Live voices · Station fan', line:'Your edit + the Weekly Minute email fan animation.',
+    why:'<p><b>Your edit (88:12174) with the Weekly Minute email animation.</b> Five real Stations sit in a stack, spring out into a fan like a hand of cards, bob while the burst pops onto the centre card, then fold back and go again (2.5 s loop, same timing as the email GIF). Thick outlines and hard shadows match the email art, so the website and the inbox feel like one campaign.</p><p>Play opens the centre Station’s clip.</p>',
+    clip:() => 14627,
+    html:() => `<div class="m-d1c">${X}<div class="d1-spk"><span class="rip"></span><span class="rip"></span><span class="rip"></span><img class="burst" src="logo.png" alt=""></div>
+      <div class="d1-live"><i></i>Real voices on SpeedRadio</div>
+      <div class="d1c-fan" aria-hidden="true">${FAN.map((id, k) => { const o = k - 2; return `<div class="ft" style="--x:${o * 54}px;--y:${Math.abs(o) * 9}px;--r:${o * 11}deg"><div style="--bd:${(k * .12).toFixed(2)}s"><img src="${st(id)}" alt=""></div></div>`; }).join('')}
+        <div class="fb"><img src="logo.png" alt=""></div>
+        <span class="sp" style="left:6%;top:8%;animation-delay:0s">${SPK}</span><span class="sp" style="right:5%;top:2%;animation-delay:1s">${SPK}</span>
+        <span class="sp" style="right:8%;bottom:4%;animation-delay:1.75s;width:9px;height:9px">${SPK}</span><span class="sp" style="left:9%;bottom:6%;animation-delay:.6s;width:8px;height:8px">${SPK}</span></div>
+      <h3>Spoken clips. Under a minute.</h3><p class="sub">Short audio clips from real people and Stations.</p>${ctaRed()}${signIn}</div>` };
+  V.splice(at('d1b') + 1, 0, d1c);
+
+  /* D6·B editions: every line is a real caption from the clip it is credited to */
+  const D6E = [
+    {top:{id:14098, q:'You want to know what the diagnosis of narcissistic personality disorder is.'}, dk:{id:14098, q:'So it is a stable, persistent pattern of personality functioning…', src:'Same clip · the answer'},
+     s1:{id:8632, q:'Sound directors love using vegetables to create horror movie noises.'}, s2:{id:719, q:'It’s truly empty calories.'}},
+    {top:{id:14627, q:'The tragedy of the commons is where you have a commons…'}, dk:{id:8632, q:'This can sound just like bones breaking.'},
+     s1:{id:14870, q:'…equal levels of all frequencies audible to the human ear.'}, s2:{id:719, q:'It doesn’t provide any vitamins.'}},
+    {top:{id:14713, q:'And gratitude is one of the most scientifically backed ways to have a better life.'}, dk:{id:14870, q:'And that sounds like this.'},
+     s1:{id:3822, q:'My goal is to get my abs to pop just a little bit…'}, s2:{id:14713, q:'Just get it out, word vomit, right?'}}];
+  const PW = (t, e) => t.split(' ').map((w, k) => `<span style="animation-delay:${(e + .2 + k * .04).toFixed(3)}s">${esc(w)}</span>`).join(' ');
+  const P = (o, e) => `<q>${PW(o.q, e)}</q><span class="src">${o.src ? '' : '<i></i>'}${o.src ? esc(o.src) : meta(o.id)}</span>`;
+  const d6b = { id:'d6b', tag:'D6·B', name:'Crumpled paper · newsroom', line:'Crumpled newsprint cards; a fresh edition lands every 5 s.',
+    why:'<p><b>Your reference (104:14258), built live.</b> The same real exchange as D6, printed on crumpled newsprint: cards land crumpled and flatten out, the reply sits on a black press card, and a yellow marker underlines “minute”. The newsprint language carries straight over to AI news.</p><p>Paper texture is generated in code (no image files), so it stays sharp and light.</p>',
+    clip:() => 14098,
+    html() {
+      const E0 = D6E[0];
+      return `<div class="m-d6b">${X}<div class="ht"></div><div class="strip"></div>
+        <div class="d6b-head"><div class="brandL"><img src="logo.png" alt="">SpeedRadio</div>
+          <h3 class="d6b-h"><span class="ln"><span style="--e:.12s"><span class="u">Spoken clips<svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M3 8 C 28 2, 58 12, 97 4"/></svg></span>.</span></span><span class="ln"><span style="--e:.26s">Under a minute.</span></span></h3>
+          <p class="d6b-sub">Short audio clips from real people and Stations.</p></div>
+        <div class="d6b-col">
+          <div class="d6b-spk" data-s="top" style="left:3cqw;top:5cqh;--e:.45s"><div class="f"><img src="${st(E0.top.id)}" alt=""><span class="wv">${bars(6, 1)}</span></div><span class="lab">VOICE 1</span></div>
+          <div class="cpw" data-s="top" style="left:27cqw;right:3cqw;top:1cqh;--r:-2deg;--e:.55s"><div class="cp" style="${torn(11)}">${P(E0.top, .55)}</div></div>
+          <div class="cpw" data-s="dk" style="left:3cqw;right:25cqw;top:38cqh;--r:-1.5deg;--e:1.0s"><div class="cp dk" style="${torn(29)}">${P(E0.dk, 1.0)}</div></div>
+          <div class="d6b-spk" data-s="dk" style="right:3cqw;top:35cqh;--e:1.05s"><div class="f"><img src="${st(E0.dk.id)}" alt="" style="object-position:30% 20%;transform:scale(1.35)"><span class="wv">${bars(6, 1)}</span></div><span class="lab">VOICE 2</span></div>
+          <div class="cpw sm" data-s="s1" style="left:3cqw;width:47cqw;top:64cqh;--r:-3deg;--e:1.4s"><div class="cp" style="${torn(41)}">${P(E0.s1, 1.4)}</div></div>
+          <div class="cpw sm" data-s="s2" style="right:3cqw;width:42cqw;top:69cqh;--r:2.5deg;--e:1.55s"><div class="cp" style="${torn(57)}">${P(E0.s2, 1.55)}</div></div>
+          <span class="d6b-tag" style="right:4cqw;top:62cqh;--e:1.7s">${mmss(CL[E0.s2.id].dur)}</span>
+        </div>
+        <div class="d6b-copy"><button class="d6b-cta cta ctaIn"><span class="pi">${PLAYW}</span>Start listening</button>${signIn}</div></div>`;
+    },
+    enter(h) {
+      if (rmOn()) return;
+      let ed = 0;
+      const turn = () => { if (!h.isConnected) return;
+        ed = (ed + 1) % D6E.length; const E = D6E[ed];
+        ['top', 'dk', 's1', 's2'].forEach((s, k) => after(k * 160, () => {
+          const w = $(`.cpw[data-s="${s}"]`, h), cp = $('.cp', w), r = getComputedStyle(w).getPropertyValue('--r') || '0deg';
+          w.style.animation = 'none'; w.style.opacity = 1;
+          w.animate([{transform:`rotate(${r})`, opacity:1}, {transform:`scale(.3) rotate(calc(${r} + 30deg))`, opacity:0, filter:'brightness(.5)'}], {duration:300, easing:'cubic-bezier(.5,0,.8,.4)', fill:'forwards'})
+            .finished.then(() => { cp.innerHTML = P(E[s], -.2);
+              w.animate([{transform:`scale(.35) rotate(calc(${r} - 25deg))`, opacity:0, filter:'brightness(.6)'}, {transform:`scale(1.04) rotate(calc(${r} + 2deg))`, opacity:1, offset:.6}, {transform:`rotate(${r})`, opacity:1, filter:'none'}], {duration:520, easing:'cubic-bezier(.2,1.2,.3,1)', fill:'forwards'}); }).catch(() => {});
+          const sp = $(`.d6b-spk[data-s="${s}"] img`, h);
+          if (sp) { const im = sp; im.animate([{opacity:1}, {opacity:0}], {duration:220, fill:'forwards'}).finished.then(() => { im.src = st(E[s].id); im.animate([{opacity:0}, {opacity:1}], {duration:300, fill:'forwards'}); }).catch(() => {}); }
+          if (s === 's2') { const tg = $('.d6b-tag', h); tg.textContent = mmss(CL[E.s2.id].dur); tg.animate([{transform:'scale(.4)'}, {transform:'scale(1.15)'}, {transform:'scale(1)'}], {duration:420, easing:'cubic-bezier(.2,1.6,.4,1)'}); }
+        }));
+        after(5200, turn); };
+      after(5200, turn);
+    },
+    exit(h) { return Promise.all([flyTo($('.cp.dk', h), $('.win', card), {dur:600}), anim($('.d6b-col', h), [{opacity:1}, {opacity:0}], {duration:420, delay:180}),
+      anim($('.d6b-head', h), [{opacity:1}, {opacity:0, transform:'translateY(-20px)'}], {duration:320}), anim($('.d6b-copy', h), [{opacity:1}, {opacity:0, transform:'translateY(24px)'}], {duration:300}),
+      anim($('.m-d6b', h), [{opacity:1}, {opacity:0}], {duration:520, delay:160})]); } };
+  V.splice(at('d6') + 1, 0, d6b);
+
+  const BP = burstPath(52, 28, 12, 5);
+  const d7 = { id:'d7', tag:'D7', name:'Liquid glass', scrim:.32, line:'Frosted glass over the feed; a liquid burst glows through it.',
+    why:'<p><b>Transparent, glossy, alive.</b> The modal is frosted glass, so the feed stays visible behind it. A liquid SpeedRadio burst wobbles and glows through the glass, a lens of light drifts across it, and a gloss sweep runs over the edge. The starburst pattern is etched faintly into the glass.</p><p><b>Extends to:</b> app splash, App Store art, the header (see “Header: glass”).</p>',
+    clip:() => 14713,
+    html:() => `<div class="m-d7">${X}<div class="d7-liq"><span class="blob"></span>
+        <svg viewBox="-62 -62 124 124" aria-hidden="true"><defs><radialGradient id="lg7" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFE27A"/><stop offset=".45" stop-color="#FF8A1F"/><stop offset="1" stop-color="#E3141F"/></radialGradient>
+          <filter id="liq7" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"><animate attributeName="baseFrequency" dur="8s" values=".016;.03;.016" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="8"/></filter>
+          <filter id="glo7"><feGaussianBlur stdDeviation="6"/></filter></defs>
+          <g class="rot"><path d="${BP}" fill="#FF6A1F" opacity=".7" filter="url(#glo7)"/><path d="${BP}" fill="url(#lg7)" stroke="#3a0d00" stroke-width="2.6" stroke-linejoin="round" filter="url(#liq7)"/>
+          <path d="${BP}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.3" transform="scale(.8)" filter="url(#liq7)"/></g></svg>
+        <span class="d7-lens"></span></div>
+      <div class="brandL" style="margin:-6px 0 10px"><img src="logo.png" alt="">SpeedRadio</div>
+      <h3 class="d7-h"><span class="ln"><span style="--e:.25s">Spoken clips.</span></span><span class="ln"><span style="--e:.38s">Under a minute.</span></span></h3>
+      <p class="d7-sub">Short audio clips from real people and Stations.</p><span class="wv d7-wave">${bars(26, 1.2)}</span>
+      <button class="d7-cta cta ctaIn">${PLAY}<span>Play this clip</span></button>${signIn}</div>`,
+    exit(h) { return Promise.all([flyTo($('.d7-liq svg', h), $('.ai', card), {dur:560}), anim($('.m-d7', h), [{opacity:1}, {opacity:0, transform:'scale(.96)'}], {duration:460, delay:120})]); } };
+  /* D7 and D4 removed from the list (6 Dec review); code kept for reference */
+  V.splice(at('d4'), 1);
+}
+
+/* ---------- run a direction ---------- */
+let cur = 0, busy = false;
+function show(i, {sound = false} = {}) {
+  cur = (i + V.length) % V.length; clock.gen++; clock.q = []; busy = false;
+  if (host._cleanup) host._cleanup(); host._cleanup = null;
+  const v = V[cur]; seed = 7;
+  A.pause(); loadCard(14713);
+  cookieEl.classList.remove('on'); $('#fab').classList.remove('up');
+  scrim.getAnimations().forEach(a => a.cancel()); scrim.classList.add('on'); scrim.style.background = v.scrim ? `rgba(0,0,0,${v.scrim})` : '';
+  host.innerHTML = ''; host.offsetWidth; host.innerHTML = v.html(); host.style.display = '';
+  if (v.enter) v.enter(host);
+  $$('.cta', host).forEach(b => b.onclick = () => start(true));
+  $$('.x', host).forEach(b => b.onclick = () => start(false));
+  $$('.lnk', host).forEach(b => b.onclick = e => e.preventDefault());
+  const first = $('.cta', host); if (first && matchMedia('(min-width:601px)').matches) first.focus({preventScroll:true});
+  if (sound && V[cur].id === 'd5') after(60, () => sfx('impact'));
+  paint();
+}
+/* play = true: CTA (start the clip now, inside the tap). play = false: close / Escape. Neither is cookie consent. */
+async function start(play) {
+  if (busy || !host.firstElementChild) return; busy = true;
+  const v = V[cur], g = clock.gen;
+  if (play) { const id = v.clip ? v.clip(host) : 14713; if (id !== cardId) loadCard(id); playCard(); sfx('whoosh'); }
+  const fadeScrim = anim(scrim, [{opacity:1}, {opacity:0}], {duration:420, delay:play ? 140 : 0});
+  if (play && v.exit && !rmOn()) await v.exit(host);
+  else await anim(host.firstElementChild, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.96)'}], {duration:rmOn() ? 1 : 260});
+  await fadeScrim;
+  if (g !== clock.gen) return;
+  host.innerHTML = ''; scrim.classList.remove('on'); scrim.getAnimations().forEach(a => a.cancel());
+  if (host._cleanup) host._cleanup(); host._cleanup = null;
+  after(450, () => { cookieEl.classList.add('on'); $('#fab').classList.add('up'); });
+  busy = false;
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && host.firstElementChild) start(false); });
+$$('#cookie [data-ck]').forEach(b => b.onclick = () => { cookieEl.classList.remove('on'); $('#fab').classList.remove('up'); });
+
+/* ---------- preview controls ---------- */
+const vlist = $('#vlist');
+vlist.innerHTML = V.map((v, i) => `<button data-i="${i}"><i>${v.tag}</i><div><b>${esc(v.name)}</b><span>${esc(v.line)}</span></div></button>`).join('');
+$$('button', vlist).forEach(b => b.onclick = () => { show(+b.dataset.i, {sound:true}); setHash(); closePanel(); });
+function paint() {
+  $$('button', vlist).forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === cur));
+  $('#why').innerHTML = `<h4>${V[cur].tag} · ${esc(V[cur].name)}</h4>${V[cur].why}`;
+  $('#fabN').textContent = V[cur].tag === 'Live' ? 'O' : V[cur].tag;
+  $$('#speed button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === clock.rate));
+  $('#pause').innerHTML = clock.paused ? '▶ Resume' : '❚❚ Pause'; $('#pause').setAttribute('aria-pressed', clock.paused);
+  $$('#viewseg button').forEach(b => b.setAttribute('aria-pressed', frame.classList.contains(b.dataset.view)));
+  $('#rmBtn').setAttribute('aria-pressed', rmOn()); $('#sndBtn').setAttribute('aria-pressed', snd);
+}
+const prefs = {h:'glass', f:'solid'};
+const qs = new URLSearchParams(location.search); if (qs.get('h')) prefs.h = qs.get('h'); if (qs.get('f')) prefs.f = qs.get('f');
+function applyLook() {
+  stage.classList.toggle('hdr-glass', prefs.h === 'glass'); stage.classList.toggle('hdr-live', prefs.h === 'live');
+  stage.classList.toggle('glassy', prefs.f === 'glass'); $('.signin .sl').textContent = prefs.h === 'live' ? 'Sign In' : 'Sign in';
+  $$('#hdrseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === prefs.h)); $$('#finseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === prefs.f));
+}
+$$('#hdrseg button').forEach(b => b.onclick = () => { prefs.h = b.dataset.h; applyLook(); });
+$$('#finseg button').forEach(b => b.onclick = () => { prefs.f = b.dataset.f; applyLook(); });
+applyLook();
+const setHash = () => history.replaceState(null, '', '#' + V[cur].id);
+$('#replay').onclick = () => { show(cur, {sound:true}); };
+$('#pause').onclick = () => { clock.paused = !clock.paused; paint(); };
+$$('#speed button').forEach(b => b.onclick = () => { clock.rate = +b.dataset.r; paint(); });
+$$('#viewseg button').forEach(b => b.onclick = () => { frame.className = 'frame ' + b.dataset.view; stage.classList.toggle('desk', b.dataset.view === 'desk'); fit(); show(cur); });
+$('#rmBtn').onclick = () => { const on = !rmOn(); stage.classList.toggle('rm', on); stage.classList.toggle('motion', !on); show(cur); };
+$('#sndBtn').onclick = () => { snd = !snd; if (snd) sfx('tap'); paint(); };
+$('#copy').onclick = () => { const u = location.origin + location.pathname + `?h=${prefs.h}&f=${prefs.f}#` + V[cur].id; navigator.clipboard.writeText(u).then(() => { $('#copy').textContent = 'Link copied'; setTimeout(() => $('#copy').textContent = 'Copy link to this version', 1500); }).catch(() => prompt('Copy this link', u)); };
+const panel = $('#panel');
+const closePanel = () => panel.classList.remove('open');
+$('#fab').onclick = () => panel.classList.add('open'); $('#pclose').onclick = closePanel;
+/* the system controls (entry, visitor, cookies, content) are wired in the next iteration */
+['#grpseg', '#visseg', '#ckseg', '#cgrp'].forEach(s => { const e = $(s); if (e) (e.closest('.pgrp') || e).style.display = 'none'; });
+
+/* fit the device frame into the window (desktop review) */
+function fit() {
+  if (matchMedia('(max-width:600px)').matches) { frame.style.transform = ''; return; }
+  const vp = $('#viewport').getBoundingClientRect(); const fw = frame.offsetWidth, fh = frame.offsetHeight;
+  frame.style.transform = `scale(${Math.min(1, (vp.width - 48) / fw, (vp.height - 48) / fh)})`;
+}
+addEventListener('resize', fit);
+
+const start0 = Math.max(0, V.findIndex(v => '#' + v.id === location.hash || new URLSearchParams(location.search).get('v') === v.id));
+fit(); show(start0);
+})();
