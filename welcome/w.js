@@ -670,14 +670,18 @@ const V = [
   const av = (n, cls = '') => `<img class="ig-av ${cls}" src="ppl/${n.toLowerCase()}.jpg" alt="">`;
   const clipRow = id => `<div class="ig-clip"><img src="${st(id)}" alt=""><div><b>${esc(CL[id].title)}</b><span>${esc(CL[id].station)} · ${mmss(CL[id].dur)}</span></div><span class="ig-pl">${PLAYW}</span></div>`;
   const brand = '<div class="ig-brand"><img src="lockup-dark.png" alt="SpeedRadio"></div>';
-  const mk = (top, cta, hint = '') => `<div class="m-ig ig-split ig-lt ig-up"><div class="ig-top">${top}</div><div class="ig-bot">${hint ? `<p class="r5-hint">${hint}</p>` : ''}<button class="ig-btn cta">${PLAYW}<span>${cta}</span></button></div></div>`;
+  const mk = (top, cta, hint = '') => `<div class="m-ig ig-split ig-lt ig-up"><div class="ig-top">${top}</div><div class="ig-bot">${hint ? `<div class="ig-mut"><span class="ig-stack">${av('R')}${av('M')}${av('A')}</span><span>${hint}</span></div>` : ''}<button class="ig-btn cta">${PLAYW}<span>${cta}</span></button></div></div>`;
   const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.'; };
   const base = {scrim:.6, clip:() => 14627, exit(h) { const m = h.firstElementChild;
     return Promise.all([flyTo($('.ig-clip img, .ig-q', h), $('.win', card), {dur:520, fade:true}),
       anim(m, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.92)'}], {duration:380, delay:80})]); } };
+  /* social row: the people you're about to hear, or likes on the clip. Never a location head-count. */
+  const MUT = {r5a:'<b>Rahul, Meera</b> and Arun are up first', r5b:'<b>Rahul and Meera</b> posted today',
+    r5c:'<b>1.2K people</b> liked this one', r5d:'Swipe for <b>Rahul, Meera</b> and more', r5e:'<b>Rahul and Meera</b> are first in line',
+    r5f:'<b>Meera</b> goes first. It’s a good one.', r5s:'<b>Rahul, Meera</b> and 4 others follow Priya', r5g:'<b>1.2K people</b> liked this clip', r5ad:'<b>1.2K people</b> liked this clip'};
   const W = (id, tag, name, line, why, top, cta, hint, o = {}) => ({...base, id, tag, sec:'', name, line,
     why:why + '<p class="r5-note"><b>All Round 5 cards:</b> the light split Satish liked, sitting higher on the screen. No tagline, no “2,400 people in Sydney”, one button. Close with Escape or a tap outside.</p>',
-    html:() => mk(typeof top === 'function' ? top() : top, cta, hint), ...o});
+    html:() => mk(typeof top === 'function' ? top() : top, cta, MUT[id] || hint), ...o});
 
   const r5 = [
     W('r5a', 'W1', 'Welcome · “Welcome in”', 'Warm hello, then exactly what happens when you press play.',
