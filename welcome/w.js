@@ -528,9 +528,13 @@ const V = [
   const d6d = {...d6c, id:'d6d', tag:'D6·D', name:'Conversation · rearranging', layouts:true,
     line:'D6·C, but the layout rearranges every time the clips change.',
     why:'<p><b>D6·C plus a moving layout.</b> Each time a new set of clips lands, the whole arrangement changes too, cycling through three: as D6·C (white bubble on top), mirrored with the colours swapped (black on top, photos on the other side), and paper strips on top with the bubbles below. Cards glide to their new spots on a springy curve; bubble colour, pointer side and hashtag colour switch while each card is flipped.</p>',
-    html() { return d6c.html.call(this).replace('class="m-d6 m-d6c"', 'class="m-d6 m-d6c m-d6d"')
-      .replace('<div class="d6-copy"><h3 class="d6-h">', '<div class="d6-copy"><div class="brandL d6d-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="d6-h">'); } };
+    html() { const out = d6c.html.call(this).replace('class="m-d6 m-d6c"', 'class="m-d6 m-d6c m-d6d"');
+      return this.logo ? out.replace('<div class="d6-copy"><h3 class="d6-h">', '<div class="d6-copy"><div class="brandL d6d-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="d6-h">') : out; } };
   V.splice(at('d6c') + 1, 0, d6d);
+  const d6e = {...d6d, id:'d6e', tag:'D6·E', name:'Conversation · rearranging + logo', logo:true,
+    line:'D6·D with the SpeedRadio logo just above the headline.',
+    why:'<p><b>D6·D plus the brand.</b> Same rearranging layout and motion; the SpeedRadio lockup sits left-aligned right above “Spoken clips.”</p>'};
+  V.splice(at('d6d') + 1, 0, d6e);
 
   const BP = burstPath(52, 28, 12, 5);
   const d7 = { id:'d7', tag:'D7', name:'Liquid glass', scrim:.32, line:'Frosted glass over the feed; a liquid burst glows through it.',
