@@ -629,6 +629,14 @@ const V = [
     why:'<p><b>Dark version of ' + o.tag + '.</b> Same popup and copy on a dark card (Instagram dark mode), white lockup. The app behind is unchanged.</p>' + o.why,
     html() { return o.html.call(this).replace('class="m-ig', 'class="m-ig ig-dk').replace('lockup-dark.png', 'lockup.png'); } });
   V.push(ig1, ig1b, ig2, ig3, dk(ig1, 'I1·D', 'Shared clip · dark'), dk(ig1b, 'I1·BD', 'Shared clip · bottom sheet · dark'), dk(ig2, 'I2·D', 'Welcome · dark'), dk(ig3, 'I3·D', 'From an ad · dark'));
+  /* Vishnu's Figma edit 127:9894: dark welcome split in two panels, no Not now */
+  const ig2e = {...ig2, id:'ig2e', tag:'I2·E', sec:'', name:'Welcome · dark split', line:'Your Figma edit: dark top with faint burst, social row + CTA below.',
+    why:'<p><b>Your edit (127:9894).</b> The dark welcome card split in two: a near-black top with a faint burst holds the lockup, headline and benefit; a lighter bottom holds the friends row and Start listening. No “Not now”. Close it with Escape or by tapping outside.</p>',
+    html:() => `<div class="m-ig ig-dk ig-split"><div class="ig-top"><div class="ig-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="ig-h">Spoken clips.<br>Under a minute.</h3>
+      <p>Real people on what they know best. Learn something new in the time a reel takes.</p></div>
+      <div class="ig-bot"><div class="ig-mut">${friends}<span><b>2,400 people</b> in Sydney listened today</span></div>
+      <button class="ig-btn cta">${PLAYW}<span>Start listening</span></button></div></div>` };
+  V.push(ig2e);
 }
 
 /* ---------- run a direction ---------- */
