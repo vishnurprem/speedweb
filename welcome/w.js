@@ -583,7 +583,7 @@ const V = [
    a real person, friends, a like count. The app UI behind is untouched. */
 {
   const AV = {P:'linear-gradient(135deg,#ff8a3d,#EA1C25)', R:'#3d7bfd', M:'#f5a524', A:'#12b886', S:'#9b5de5'};
-  const av = (n, cls = '') => `<i class="ig-av ${cls}" style="--c:${AV[n]}">${n}</i>`;
+  const av = (n, cls = '') => `<img class="ig-av ${cls}" src="ppl/${n.toLowerCase()}.jpg" alt="">`;  /* AI-generated fictional people */
   const friends = `<span class="ig-stack">${av('R')}${av('M')}${av('A')}</span>`;
   const clipRow = id => `<div class="ig-clip"><img src="${st(id)}" alt=""><div><b>${esc(CL[id].title)}</b><span>${esc(CL[id].station)} · ${mmss(CL[id].dur)} · ♥ 1.2K</span></div><span class="ig-pl">${PLAYW}</span></div>`;
   const no = '<button class="x ig-no">Not now</button>';

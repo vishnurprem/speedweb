@@ -884,3 +884,5 @@ button{font-family:inherit;cursor:pointer}
 .ig-dk .ig-clip .ig-pl{background:#fff}.ig-dk .ig-clip .ig-pl path{fill:#111}
 .ig-dk .x.ig-no{color:#fff}.ig-dk .ig-btns .x.ig-no,.ig-dk .ig-fol{background:#363638;color:#fff}
 .ig-dk .ig-grab{background:#4a4a4c}
+
+img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height:26px}.m-ig1 img.ig-av.big{display:block}
