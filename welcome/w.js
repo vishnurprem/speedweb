@@ -421,6 +421,95 @@ const V = [
       anim($('.m-d6b', h), [{opacity:1}, {opacity:0}], {duration:520, delay:160})]); } };
   V.splice(at('d6') + 1, 0, d6b);
 
+  /* ---------- D6·C · less noisy D6 (Vishnu's Figma 111:7006, after Satish: "a less noisy version of D6") ---------- */
+  /* every line is a real caption from the clip it is credited to; hashtags are that clip's own tags */
+  const D6C = [
+    {b1:{id:14098, q:'You want to know what the diagnosis of narcissistic personality disorder is.'}, b2:{id:14098, q:'So it is a stable, persistent pattern of personality functioning…'},
+     s1:{id:8632, q:'Sound directors love using vegetables to create horror movie noises.'}, s2:{id:719, q:'It’s truly empty calories.'}, t1:'#toxicbehavior', t2:'#diagnosticcriteria'},
+    {b1:{id:14713, q:'My journaling practice is I DM with my soul every morning.'}, b2:{id:14713, q:'This is not for anyone else to read.'},
+     s1:{id:14870, q:'…equal levels of all frequencies audible to the human ear.'}, s2:{id:3822, q:'My goal is to get my abs to pop just a little bit…'}, t1:'#journalingpractice', t2:'#gratitudebenefits'},
+    {b1:{id:14627, q:'The tragedy of the commons is where you have a commons…'}, b2:{id:14627, q:'Basically, the commons gets ruined.'},
+     s1:{id:8632, q:'This can sound just like bones breaking.'}, s2:{id:719, q:'It doesn’t provide any vitamins.'}, t1:'#sustainability', t2:'#commonsissue'}];
+  /* damped spring sampled into keyframes: real overshoot and settle instead of a bezier guess */
+  const springVals = (k = 180, c = 13, n = 46, T = 1.0) => { const out = []; let x = 0, v = 0; const dt = 1 / 600, steps = Math.round(T / dt), every = Math.max(1, Math.floor(steps / n));
+    for (let i = 0; i <= steps; i++) { if (i % every === 0) out.push(x); const a = -k * (x - 1) - c * v; v += a * dt; x += v * dt; } out.push(1); return out; };
+  const TF = s => `translate(${s.x || 0}px,${s.y || 0}px) rotate(${s.r || 0}deg) rotateX(${s.rx || 0}deg) rotateY(${s.ry || 0}deg) scale(${s.s ?? 1})`;
+  const mix = (a, b, p) => { const o = {}; for (const key of ['x', 'y', 'r', 'rx', 'ry', 's']) { const A = a[key] ?? (key === 's' ? 1 : 0), B = b[key] ?? (key === 's' ? 1 : 0); o[key] = A + (B - A) * p; } return o; };
+  const physics = (el, from, o = {}) => { if (!el) return Promise.resolve(); const to = {}; const vals = springVals(o.k, o.c, 46, o.T || 1.0);
+    const kf = vals.map((p, i) => ({transform: TF(mix(from, to, p)), opacity: Math.min(1, (o.op0 ?? 0) + i / (vals.length * (o.fade || .18)))}));
+    return el.animate(kf, {duration: (o.T || 1.0) * 1000, delay: o.delay || 0, easing: 'linear', fill: 'both'}).finished.catch(() => {}); };
+  const away = (el, to, ms = 220) => el ? el.animate([{transform: 'none', opacity: 1}, {transform: TF(to), opacity: 0}], {duration: ms, easing: 'cubic-bezier(.5,0,.8,.3)', fill: 'forwards'}).finished.catch(() => {}) : Promise.resolve();
+  const c6 = (px, axis) => `${(px / (axis === 'h' ? 4.44 : 3.62)).toFixed(2)}%`;
+  const it = (cls, x, y, r, body, extra = '') => `<div class="d6c-it ${cls}" style="left:${c6(x)};top:${c6(y, 'h')};--r:${r}deg;${extra}"><div class="d6c-ph"><div class="d6c-fl">${body}</div></div></div>`;
+  const bubQ = o => `<q>${esc(o.q)}</q><small>${esc(CL[o.id].station)}</small>`;
+  const stripQ = o => `<q>${esc(o.q)}</q><small>${esc(CL[o.id].station)}</small>`;
+  const d6c = { id:'d6c', tag:'D6·C', name:'Conversation · less noisy', line:'Satish’s “less noisy D6”, from your Figma edit; captions change in sets.',
+    why:'<p><b>Satish: “Can you try a less noisy version of D6.”</b> Built from your edit (111:7006): voice labels, disc bars, cream paper, #science and grain are gone; each bubble gets the audio icon, its duration and a hashtag; each paper strip gets its Station disc.</p><p><b>Motion:</b> everything lands on real spring physics (overshoot and settle), then floats gently. The audio icon and a ring on the disc show who is talking, switching between the two voices. Every 6 s the whole set changes: bubbles flip, discs spin, durations and hashtags drop in with the new clip’s own values.</p>',
+    clip: h => (h && h._d6c != null ? D6C[h._d6c].b1.id : D6C[0].b1.id),
+    html() { const E = D6C[0];
+      return `<div class="m-d6 m-d6c">${X}<div class="ht"></div>
+      <div class="d6c-col"><div class="d6c-art">
+        ${it('disc d1', 18, 40, 0, `<div class="d6c-disc"><img src="${st(E.b1.id)}" alt=""></div>`, 'width:24cqw')}
+        ${it('bub b1', 116, 20, 0, `<div class="d6c-bub a"><img class="ai" src="../media/audio-indicator.gif" alt="">${bubQ(E.b1)}</div>`, 'width:63cqw')}
+        ${it('disc d2', 270, 186, 0, `<div class="d6c-disc"><img src="${st(E.b2.id)}" alt="" style="transform:scale(1.5)"></div>`, 'width:20.4cqw')}
+        ${it('bub b2', 18, 169, 0, `<div class="d6c-bub b dk"><img class="ai" src="../media/audio-indicator.gif" alt="">${bubQ(E.b2)}</div>`, 'width:63cqw')}
+        ${it('strip s1', 14, 325, 3, `<div class="d6c-strip">${stripQ(E.s1)}</div>`, 'width:46.1cqw')}
+        ${it('strip s2', 204, 315, -3, `<div class="d6c-strip">${stripQ(E.s2)}</div>`, 'width:40cqw')}
+        ${it('mini m1', 150, 360, 0, `<div class="d6c-mini"><img src="${st(E.s1.id)}" alt=""></div>`, 'width:13cqw')}
+        ${it('mini m2', 310, 358, 0, `<div class="d6c-mini"><img src="${st(E.s2.id)}" alt=""></div>`, 'width:13cqw')}
+        ${it('dur u1', 307, 15, 6, `<span class="d6c-dur">${mmss(CL[E.b1.id].dur)}</span>`)}
+        ${it('dur u2', 14, 279, 6, `<span class="d6c-dur">${mmss(CL[E.b2.id].dur)}</span>`)}
+        ${it('tag g1', 276, 157, -2, `<span class="d6c-tag k">${esc(E.t1)}</span>`, 'left:auto;right:2cqw')}
+        ${it('tag g2', 172, 283, -2, `<span class="d6c-tag w">${esc(E.t2)}</span>`)}
+      </div></div>
+      <div class="d6-copy"><h3 class="d6-h"><span class="ln"><span style="--e:1.9s">Spoken clips.</span></span></h3>
+        <p class="d6-h2"><span class="ln"><span style="--e:2.04s">Under a minute.</span></span></p>
+        <p class="d6-tl">Short audio clips from real people and Stations.</p>
+        <button class="d6-cta cta ctaIn"><span class="pi">${PLAYW}</span>Start listening</button>${signIn}</div></div>`; },
+    enter(h) {
+      h._d6c = 0;
+      const ph = sel => $(`.d6c-it.${sel} .d6c-ph`, h);
+      const talk = who => { ['b1', 'd1'].forEach(s => $(`.d6c-it.${s}`, h).classList.toggle('talk', who === 1)); ['b2', 'd2'].forEach(s => $(`.d6c-it.${s}`, h).classList.toggle('talk', who === 2)); };
+      if (rmOn()) { $$('.d6c-ph', h).forEach(p => p.style.opacity = 1); talk(1); return; }
+      /* entrance: each piece arrives with its own spring */
+      physics(ph('d1'), {s: .2, r: -25}, {delay: 80, k: 220, c: 12});
+      physics(ph('b1'), {x: -34, s: .55, r: -7}, {delay: 260, k: 190, c: 13});
+      physics(ph('u1'), {y: -70, r: 30}, {delay: 720, k: 300, c: 11, T: 1.1});
+      physics(ph('g1'), {x: 40, r: -28, s: .7}, {delay: 820, k: 210, c: 11});
+      physics(ph('d2'), {s: .2, r: 25}, {delay: 900, k: 220, c: 12});
+      physics(ph('b2'), {x: 34, s: .55, r: 7}, {delay: 1060, k: 190, c: 13});
+      physics(ph('u2'), {y: -70, r: -30}, {delay: 1480, k: 300, c: 11, T: 1.1});
+      physics(ph('g2'), {x: -40, r: 28, s: .7}, {delay: 1580, k: 210, c: 11});
+      physics(ph('s1'), {y: 90, r: -16, s: .9}, {delay: 1680, k: 160, c: 13});
+      physics(ph('s2'), {y: 90, r: 16, s: .9}, {delay: 1800, k: 160, c: 13});
+      physics(ph('m1'), {x: 46, r: 220}, {delay: 2020, k: 170, c: 14});
+      physics(ph('m2'), {x: 46, r: 220}, {delay: 2120, k: 170, c: 14});
+      /* who is talking: the audio icon plays and the disc rings, swapping between the two voices */
+      let who = 1; after(1200, () => talk(1));
+      const flipTalk = () => { if (!h.isConnected) return; who = who === 1 ? 2 : 1; talk(who); after(2600, flipTalk); };
+      after(3800, flipTalk);
+      /* every 6 s the whole set changes to the next real clips */
+      const swapText = (sel, html, from) => { const p = ph(sel); if (!p) return; away(p, from).then(() => { const box = $('.d6c-fl > *', p); box.innerHTML = html; physics(p, from, {k: 200, c: 14, T: .9, op0: 0}); }); };
+      const turn = () => { if (!h.isConnected) return; h._d6c = (h._d6c + 1) % D6C.length; const E = D6C[h._d6c];
+        const bub = $('.d6c-it.b1 .d6c-bub', h), bub2 = $('.d6c-it.b2 .d6c-bub', h);
+        [['b1', E.b1, bub, 0], ['b2', E.b2, bub2, 110]].forEach(([sel, o, el, d]) => after(d, () => { const p = ph(sel);
+          away(p, {rx: 75, s: .92}, 200).then(() => { $('q', el).textContent = o.q; $('small', el).textContent = CL[o.id].station; physics(p, {rx: -60, s: .92}, {k: 210, c: 15, T: .9, op0: .2}); }); }));
+        [['d1', E.b1.id, 40], ['d2', E.b2.id, 150], ['m1', E.s1.id, 300], ['m2', E.s2.id, 360]].forEach(([sel, id, d]) => after(d, () => { const p = ph(sel);
+          away(p, {ry: 90, s: .8}, 180).then(() => { $('img', p).src = st(id); physics(p, {ry: -90, s: .8}, {k: 230, c: 14, T: .8, op0: .3}); }); }));
+        after(220, () => swapText('s1', stripQ(E.s1), {y: 30, r: -8, s: .9}));
+        after(320, () => swapText('s2', stripQ(E.s2), {y: 30, r: 8, s: .9}));
+        [['u1', mmss(CL[E.b1.id].dur), 420], ['u2', mmss(CL[E.b2.id].dur), 520]].forEach(([sel, t, d]) => after(d, () => { const p = ph(sel);
+          away(p, {y: -26, r: 20}, 170).then(() => { $('.d6c-dur', p).textContent = t; physics(p, {y: -60, r: 26}, {k: 300, c: 11, T: 1.0}); }); }));
+        [['g1', E.t1, 560], ['g2', E.t2, 640]].forEach(([sel, t, d]) => after(d, () => { const p = ph(sel);
+          away(p, {x: 20, r: -16, s: .8}, 170).then(() => { $('.d6c-tag', p).textContent = t; physics(p, {x: 30, r: -24, s: .7}, {k: 220, c: 11}); }); }));
+        sfx('whoosh'); after(6000, turn); };
+      after(6200, turn);
+    },
+    exit(h) { return Promise.all([anim($('.d6c-col', h), [{opacity:1}, {opacity:0, transform:'scale(.96)'}], {duration:380}),
+      anim($('.d6-copy', h), [{opacity:1}, {opacity:0, transform:'translateY(20px)'}], {duration:300}),
+      anim($('.m-d6c', h), [{opacity:1}, {opacity:0}], {duration:480, delay:140})]); } };
+  V.splice(at('d6b') + 1, 0, d6c);
+
   const BP = burstPath(52, 28, 12, 5);
   const d7 = { id:'d7', tag:'D7', name:'Liquid glass', scrim:.32, line:'Frosted glass over the feed; a liquid burst glows through it.',
     why:'<p><b>Transparent, glossy, alive.</b> The modal is frosted glass, so the feed stays visible behind it. A liquid SpeedRadio burst wobbles and glows through the glass, a lens of light drifts across it, and a gloss sweep runs over the edge. The starburst pattern is etched faintly into the glass.</p><p><b>Extends to:</b> app splash, App Store art, the header (see “Header: glass”).</p>',
