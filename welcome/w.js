@@ -662,6 +662,65 @@ const V = [
     sw(ig3, 'ig3f', 'I3·F', 'From an ad · light split', 'Ad landing in the light split.', s3top, s3bot, true));
 }
 
+/* ---------- round 5 · welcome copy (Satish call, 7 Dec pm) ----------
+   He liked the light split. What he didn't like: the card re-advertises the product to someone who's
+   already here ("a banner ad for your product on your product"). The welcome should be personal and say
+   what's about to happen. Also: no "2,400 people in Sydney", one action only, and sit higher on the screen. */
+{
+  const av = (n, cls = '') => `<img class="ig-av ${cls}" src="ppl/${n.toLowerCase()}.jpg" alt="">`;
+  const clipRow = id => `<div class="ig-clip"><img src="${st(id)}" alt=""><div><b>${esc(CL[id].title)}</b><span>${esc(CL[id].station)} · ${mmss(CL[id].dur)}</span></div><span class="ig-pl">${PLAYW}</span></div>`;
+  const brand = '<div class="ig-brand"><img src="lockup-dark.png" alt="SpeedRadio"></div>';
+  const mk = (top, cta, hint = '') => `<div class="m-ig ig-split ig-lt ig-up"><div class="ig-top">${top}</div><div class="ig-bot">${hint ? `<p class="r5-hint">${hint}</p>` : ''}<button class="ig-btn cta">${PLAYW}<span>${cta}</span></button></div></div>`;
+  const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.'; };
+  const base = {scrim:.6, clip:() => 14627, exit(h) { const m = h.firstElementChild;
+    return Promise.all([flyTo($('.ig-clip img, .ig-q', h), $('.win', card), {dur:520, fade:true}),
+      anim(m, [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.92)'}], {duration:380, delay:80})]); } };
+  const W = (id, tag, name, line, why, top, cta, hint, o = {}) => ({...base, id, tag, sec:'', name, line,
+    why:why + '<p class="r5-note"><b>All Round 5 cards:</b> the light split Satish liked, sitting higher on the screen. No tagline, no “2,400 people in Sydney”, one button. Close with Escape or a tap outside.</p>',
+    html:() => mk(typeof top === 'function' ? top() : top, cta, hint), ...o});
+
+  const r5 = [
+    W('r5a', 'W1', 'Welcome · “Welcome in”', 'Warm hello, then exactly what happens when you press play.',
+      '<p><b>The thinking:</b> a good host doesn’t tell you what the party is. They take your coat and hand you a drink. This hands you the first clip and tells you what to do if it’s not for you.</p>',
+      `${brand}<h3 class="ig-h">Hey, welcome in.</h3><p>We’ve lined up a clip to get you started. Not your thing? Swipe, and there’s another one right behind it.</p>`,
+      'Play my first clip'),
+    W('r5b', 'W2', 'Welcome · time of day', '“Good evening.” Changes with the clock, so it feels said to you.',
+      '<p><b>The thinking:</b> the smallest personal touch there is, and it works. The greeting follows the visitor’s clock (morning, afternoon, evening). It reads like someone noticed you walked in.</p><p>Then one plain, practical line: your first clip is ready.</p>',
+      () => `${brand}<h3 class="ig-h">${hello()}</h3><p>Grab your headphones. Your first clip is cued up and ready when you are.</p>`,
+      'I’m ready'),
+    W('r5c', 'W3', 'Welcome · “Here’s your first one”', 'Shows the actual clip that’s about to play.',
+      '<p><b>The thinking:</b> don’t describe the product, show it. The card names the very clip that will play, with its Station and length, so “what’s about to happen” is right there.</p>',
+      () => `${brand}<h3 class="ig-h">Hi. Here’s your first one.</h3>${clipRow(14713)}`,
+      'Play it', '', {clip:() => 14713}),
+    W('r5d', 'W4', 'Welcome · “Here’s how this works”', 'Pure utility: play, heart, swipe. Nothing else.',
+      '<p><b>The thinking:</b> Satish asked for “the utility of here’s what’s about to happen”. This is that, in three moves. No adjectives, no selling.</p>',
+      `${brand}<h3 class="ig-h">Here’s how this works.</h3><p>Press play. Like what you hear? Tap the heart. Want something else? Swipe up.</p>`,
+      'Let’s go'),
+    W('r5e', 'W5', 'Welcome · “Let’s find what you’re into”', 'Makes it about them: we learn what you like.',
+      '<p><b>The thinking:</b> the most personal thing a welcome can promise is that the app will get to know you. It turns the first few clips into a quick, easy game: listen, heart the good ones.</p>',
+      `${brand}<h3 class="ig-h">Let’s find what you’re into.</h3><p>Listen to a few clips and tap the heart on the good ones. We’ll take it from there.</p>`,
+      'Start listening'),
+    W('r5f', 'W6', 'Welcome · curiosity', '“Someone’s about to tell you something you didn’t know.”',
+      '<p><b>The thinking:</b> a promise, not a description. It sets up the very next thing they’ll hear, and the button answers in a Sydney voice.</p>',
+      `${brand}<h3 class="ig-h">Someone’s about to tell you something you didn’t know.</h3>`,
+      'Go on then'),
+  ];
+  r5[0].sec = 'Round 5 · Welcome copy, no re-advertising (Satish, 7 Dec pm)';
+
+  const shared = W('r5s', 'S1', 'Shared clip · one action', '“Priya thought you’d like this.” One button: listen.',
+    '<p><b>Satish:</b> “I want to listen to the clip, but the action I have is Follow back. How do I listen to the clip?” So the one button plays it. Follow back comes after the clip ends, when it makes sense.</p><p><b>Copy:</b> “thought you’d like this” is warmer than “shared this clip with you”, and it’s what a friend would actually say.</p>',
+    () => `${av('P', 'big ring')}<h3><b>Priya</b> thought you’d like this</h3>${clipRow(14713)}`, 'Listen', '', {clip:() => 14713});
+  const guest = W('r5g', 'S2', 'Shared by a guest · one action', '“Someone sent you this.” No name to show, so the clip leads.',
+    '<p><b>Sharer not signed in</b> (Copy link while signed out). There’s no name, and never the guest handle. Satish called this the rarer case, so it stays simple: a human line, the clip, one button.</p>',
+    () => `${brand}<h3 class="ig-h">Someone sent you this.</h3><p>Have a listen. It won’t take long.</p>${clipRow(14713)}`, 'Listen', '', {clip:() => 14713});
+  const ad = W('r5ad', 'S3', 'From an ad · one action', '“Here’s the one you tapped.” The ad’s clip, one button.',
+    '<p><b>Lower priority:</b> Satish said get the welcome right first. This carries the same rules: no tagline, it picks up the exact clip from the ad, one button.</p>',
+    `${brand}<h3 class="ig-h">Here’s the one you tapped.</h3><blockquote class="ig-q">“Sound directors love using vegetables to create horror movie noises.”</blockquote>`,
+    'Play it', '', {clip:() => 8632});
+  shared.sec = 'Round 5 · Shared clip and ad, same rules';
+  V.push(...r5, shared, guest, ad);
+}
+
 /* ---------- run a direction ---------- */
 let cur = 0, busy = false;
 function show(i, {sound = false} = {}) {

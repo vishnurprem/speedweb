@@ -914,3 +914,10 @@ img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height
 .ig-split.ig-lt .ig-top .ig-clip,.ig-split.ig-lt .ig-top .ig-q{background:#f3f3f3}
 
 .ig-split .ig-top .ig-brand+.ig-h{margin-top:12px}
+
+/* ---------- round 5 · sits higher, one button ---------- */
+.host:has(.ig-up){align-items:start;padding-top:8cqh}
+.ig-split .r5-hint{margin:0 0 4px;font:400 12.5px/16px Inter;color:#6b6b6b}
+.ig-up .ig-top .ig-h+p{margin-top:8px}
+.ig-up .ig-bot{padding-top:6px}
+.ig-up .ig-top .ig-av.big+h3{margin-top:2px}
