@@ -744,10 +744,22 @@ const V = [
   const s1m = s1v('r5s4', 'S1·C', 'Shared clip · 50+ followers', '“Rahul, Meera and 57 others follow Priya.”',
     '<p><b>Lots of followers.</b> Lead with friends you know, then the count, the way Instagram does. Once the count passes 999 it reads “1.2K others”.</p>',
     `<div class="ig-mut"><span class="ig-stack">${av('R')}${av('M')}${av('A')}</span><span><b>Rahul, Meera</b> and 57 others follow Priya</span></div>`);
-  const s1k = s1v('r5s5', 'S1·D', 'Shared clip · 50+ followers, no mutual friends', 'No friends in common, so the count carries it: “Followed by 1.2K people”.',
-    '<p><b>Popular, but you don’t know anyone who follows her.</b> Show the count on its own. Faces of strangers would be meaningless here.</p>',
-    `<div class="ig-mut"><span><b>Followed by 1.2K people</b> on SpeedRadio</span></div>`);
-  V.push(...r5, shared, s1n, s1x, s1m, s1k, guest, ad);
+  /* launch reality: almost no users yet, so no big counts. Proof comes from Priya herself, or from the clip. */
+  const HEART = '<svg class="r8-h" width="14" height="14" viewBox="0 0 24 24"><path fill="#EA1C25" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+  const LR = '<p><b>Launch-day realistic:</b> we’re starting with very few users, so no follower or like counts. The proof comes from the one person the viewer already trusts (Priya), or from the clip itself. Both work with one user.</p>';
+  const s1k = s1v('r5s5', 'S1·D', 'Shared clip · Priya hearted it', '“Priya loved this one.” Her own ♥ is the proof.',
+    '<p><b>Replaces “Followed by 1.2K people”</b>, which can’t be true at launch. Priya hearting the clip is real data from day one, and a friend’s taste beats a stranger count.</p>' + LR,
+    `<div class="ig-mut">${av('P')}<span>${HEART} <b>Priya</b> loved this one</span></div>`);
+  const s1e = s1v('r5s6', 'S1·E', 'Shared clip · Priya replayed it', '“Priya played this 3 times.” Honest and intriguing.',
+    '<p><b>A replay count from one person</b> says more than a big number. If your friend listened three times, there’s something in it. Show it from 2 plays up.</p>' + LR,
+    `<div class="ig-mut">${av('P')}<span><b>Priya</b> played this 3 times</span></div>`);
+  const s1f = s1v('r5s7', 'S1·F', 'Shared clip · Priya’s note', 'Her own words on the share: “Made me rethink my mornings.”',
+    '<p><b>Needs an optional note at share time</b> (like Instagram’s message box when you send a reel). A line in your friend’s own words is the strongest social proof there is. If she adds no note, fall back to S1·D or S1·E.</p>' + LR,
+    `<div class="ig-mut">${av('P')}<span><b>Priya:</b> “Made me rethink my mornings.”</span></div>`);
+  const s1g = s1v('r5s8', 'S1·G', 'Shared clip · top in its topic', '“Most-played in #journaling this week.” Proof from the clip.',
+    '<p><b>Clip-level proof that still works small:</b> ranking within a topic only needs a handful of plays to be true. Use it when Priya hasn’t hearted or replayed it.</p>' + LR,
+    `<div class="ig-mut"><span>${HEART} <b>Most-played</b> in #journaling this week</span></div>`);
+  V.push(...r5, shared, s1n, s1x, s1m, s1k, s1e, s1f, s1g, guest, ad);
 
   /* ---------- round 6 · Satish, 7 Dec eve: "Here's something worth listening to", length on the button,
      "No sign-up needed" under it, no clip-title snippet (he couldn't read it, so it told him nothing) ---------- */
@@ -764,7 +776,7 @@ const V = [
       'Here’s something worth listening to.'),
     X('r6b', 'X2', '“Hear something worth listening to”', 'The same as X1, but the headline is an invitation.',
       '<p><b>The imperative version.</b> It reads like an invitation rather than a hand-over. Same structure as X1.</p>',
-      'Hear something worth listening to.'),
+      'Hear something worth listening to.', '', '<b>People near you</b> loved this.'),
     X('r6c', 'X3', '“Here’s something worth listening to” · no people row', 'The shortest card: headline, button, no sign-up line.',
       '<p><b>Stripped back.</b> No people row at all, just the offer and the button. This is the closest to Instagram’s own small popups.</p>',
       'Here’s something worth listening to.', '', ''),
