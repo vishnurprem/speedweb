@@ -529,7 +529,7 @@ const V = [
     line:'D6·C, but the layout rearranges every time the clips change.',
     why:'<p><b>D6·C plus a moving layout.</b> Each time a new set of clips lands, the whole arrangement changes too, cycling through three: as D6·C (white bubble on top), mirrored with the colours swapped (black on top, photos on the other side), and paper strips on top with the bubbles below. Cards glide to their new spots on a springy curve; bubble colour, pointer side and hashtag colour switch while each card is flipped.</p>',
     html() { return d6c.html.call(this).replace('class="m-d6 m-d6c"', 'class="m-d6 m-d6c m-d6d"')
-      .replace('<div class="d6c-col">', '<div class="brandL d6d-brand"><img src="lockup.png" alt="SpeedRadio"></div><div class="d6c-col">'); } };
+      .replace('<div class="d6-copy"><h3 class="d6-h">', '<div class="d6-copy"><div class="brandL d6d-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="d6-h">'); } };
   V.splice(at('d6c') + 1, 0, d6d);
 
   const BP = burstPath(52, 28, 12, 5);
