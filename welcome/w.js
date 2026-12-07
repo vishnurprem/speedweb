@@ -639,7 +639,21 @@ const V = [
   const ig2f = {...ig2e, id:'ig2f', tag:'I2·F', name:'Welcome · light split', line:'White copy of the dark split.',
     why:'<p><b>White copy of I2·E.</b> The same two-panel card: a white top with the faint burst, a light grey bottom with the friends row and Start listening. No “Not now”.</p>',
     html() { return ig2e.html().replace('m-ig ig-dk ig-split', 'm-ig ig-split ig-lt').replace('lockup.png', 'lockup-dark.png'); } };
-  V.push(ig2e, ig2f);
+  /* the same split for the shared clip and the ad landing, dark and light */
+  const split = (top, bot, light) => `<div class="m-ig ig-split ${light ? 'ig-lt' : 'ig-dk'}"><div class="ig-top">${top}</div><div class="ig-bot">${bot}</div></div>`;
+  const s1top = () => `${av('P', 'big ring')}<h3><b>Priya</b> shared this clip with you</h3><p>Follow each other to hear what friends share.</p>${clipRow(14713)}`;
+  const s1bot = `<div class="ig-mut">${friends}<span><b>Rahul, Meera</b> and 4 others follow Priya</span></div><button class="ig-btn cta">Follow back</button>`;
+  const s3top = () => `<div class="ig-row"><img class="ig-st ring" src="${st(8632)}" alt=""><div><h3><b>${esc(CL[8632].station)}</b></h3><p>Station · 3.1K</p></div><button class="ig-fol">Follow</button></div>
+      <blockquote class="ig-q">“Sound directors love using vegetables to create horror movie noises.”</blockquote>`;
+  const s3bot = `<div class="ig-mut">${friends}<span><b>1.2K people</b> liked this clip · ${mmss(CL[8632].dur)}</span></div><button class="ig-btn cta">${PLAYW}<span>Play the clip</span></button>`;
+  const sw = (o, id, tag, name, line, top, bot, light) => ({...o, id, tag, sec:'', name, line,
+    why:`<p><b>${line}</b> Same two-panel split as I2·E/F: who and what on top, people and the one button below. No “Not now”. Escape or tapping outside closes it.</p>` + o.why,
+    html:() => split(top(), bot, light)});
+  V.push(ig2e, ig2f,
+    sw(ig1, 'ig1e', 'I1·E', 'Shared clip · dark split', 'Shared clip in the dark split.', s1top, s1bot, false),
+    sw(ig1, 'ig1f', 'I1·F', 'Shared clip · light split', 'Shared clip in the light split.', s1top, s1bot, true),
+    sw(ig3, 'ig3e', 'I3·E', 'From an ad · dark split', 'Ad landing in the dark split.', s3top, s3bot, false),
+    sw(ig3, 'ig3f', 'I3·F', 'From an ad · light split', 'Ad landing in the light split.', s3top, s3bot, true));
 }
 
 /* ---------- run a direction ---------- */

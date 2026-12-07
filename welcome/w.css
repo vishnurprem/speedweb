@@ -903,3 +903,12 @@ img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height
 .ig-lt .ig-top{background:#fff}
 .ig-lt .ig-bot{border-top-color:rgba(0,0,0,.06)}
 .ig-lt .ig-stack .ig-av{box-shadow:0 0 0 2px #f4f4f5}
+
+/* split: shared clip + ad */
+.ig-split .ig-top .ig-av.big{display:block;margin:2px auto 12px}
+.ig-split .ig-top .ig-clip{margin-top:14px}
+.ig-split .ig-top .ig-q{margin-top:14px}
+.ig-split.ig-dk .ig-top .ring{box-shadow:0 0 0 3px #0b0b0b,0 0 0 5.5px #EA1C25}
+.ig-split.ig-lt .ig-top .ring{box-shadow:0 0 0 3px #fff,0 0 0 5.5px #EA1C25}
+.ig-split.ig-dk .ig-top .ig-clip,.ig-split.ig-dk .ig-top .ig-q{background:#1c1c1e}
+.ig-split.ig-lt .ig-top .ig-clip,.ig-split.ig-lt .ig-top .ig-q{background:#f3f3f3}
