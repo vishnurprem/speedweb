@@ -729,7 +729,22 @@ const V = [
     'Play it', '', {clip:() => 14713});
   r5.push(w7);
   shared.sec = 'Round 5 · Shared clip and ad, same rules';
-  V.push(...r5, shared, guest, ad);
+  /* S1 follower-count states: none, and lots */
+  const MROW = /<div class="ig-mut">[\s\S]*?<\/span><\/div>/;
+  const s1v = (id, tag, name, line, why, row) => ({...shared, id, tag, sec:'', name, line,
+    why:why + shared.why, html:() => shared.html().replace(MROW, row)});
+  const s1n = s1v('r5s2', 'S1·A', 'Shared clip · Priya has no followers yet', '“Priya just joined SpeedRadio.” Turns an empty count into a reason to follow.',
+    '<p><b>No followers, and no mutual friends to show.</b> A zero count looks sad, so don’t show one. Saying she’s new is true, friendly, and makes you her first follower when you follow back after the clip.</p>',
+    `<div class="ig-mut"><span class="r8-new">New</span><span><b>Priya</b> just joined SpeedRadio</span></div>`);
+  const s1x = s1v('r5s3', 'S1·B', 'Shared clip · no followers, no row', 'The same case with the row simply left out.',
+    '<p><b>The quietest fix:</b> with nothing to show, the bottom panel is just the button.</p>', '');
+  const s1m = s1v('r5s4', 'S1·C', 'Shared clip · 50+ followers', '“Rahul, Meera and 57 others follow Priya.”',
+    '<p><b>Lots of followers.</b> Lead with friends you know, then the count, the way Instagram does. Once the count passes 999 it reads “1.2K others”.</p>',
+    `<div class="ig-mut"><span class="ig-stack">${av('R')}${av('M')}${av('A')}</span><span><b>Rahul, Meera</b> and 57 others follow Priya</span></div>`);
+  const s1k = s1v('r5s5', 'S1·D', 'Shared clip · 50+ followers, no mutual friends', 'No friends in common, so the count carries it: “Followed by 1.2K people”.',
+    '<p><b>Popular, but you don’t know anyone who follows her.</b> Show the count on its own. Faces of strangers would be meaningless here.</p>',
+    `<div class="ig-mut"><span><b>Followed by 1.2K people</b> on SpeedRadio</span></div>`);
+  V.push(...r5, shared, s1n, s1x, s1m, s1k, guest, ad);
 
   /* ---------- round 6 · Satish, 7 Dec eve: "Here's something worth listening to", length on the button,
      "No sign-up needed" under it, no clip-title snippet (he couldn't read it, so it told him nothing) ---------- */
