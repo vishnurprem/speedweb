@@ -535,6 +535,11 @@ const V = [
     line:'D6·D with the SpeedRadio logo just above the headline.',
     why:'<p><b>D6·D plus the brand.</b> Same rearranging layout and motion; the SpeedRadio lockup sits left-aligned right above “Spoken clips.”</p>'};
   V.splice(at('d6d') + 1, 0, d6e);
+  const d6f = {...d6e, id:'d6f', tag:'D6·F', name:'Conversation · full screen', logo:true,
+    line:'D6·E as a full-screen takeover that covers the header too.',
+    why:'<p><b>Full-screen takeover.</b> The same rearranging conversation, but it fills the whole screen, header included, so nothing competes with it. Logo sits right above “Spoken clips.”; Start listening or Sign in leaves it.</p>',
+    html() { return d6e.html.call(this).replace('class="m-d6 m-d6c m-d6d"', 'class="m-d6 m-d6c m-d6d m-d6f"'); } };
+  V.splice(at('d6e') + 1, 0, d6f);
 
   const BP = burstPath(52, 28, 12, 5);
   const d7 = { id:'d7', tag:'D7', name:'Liquid glass', scrim:.32, line:'Frosted glass over the feed; a liquid burst glows through it.',

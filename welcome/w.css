@@ -822,3 +822,9 @@ button{font-family:inherit;cursor:pointer}
 .m-d6d .d6c-it{transition:left 1.05s cubic-bezier(.3,1.22,.4,1),top 1.05s cubic-bezier(.3,1.22,.4,1),transform 1.05s cubic-bezier(.3,1.22,.4,1)}
 .d6d-brand{position:relative;z-index:3;justify-content:flex-start;padding:0;margin-bottom:-2px;opacity:0;animation:fadeUp .35s 1.75s forwards}
 .d6d-brand img{width:160px;height:auto;aspect-ratio:953/190;display:block}
+
+/* D6·F: full-screen takeover (covers the site header) on phones */
+.stage:not(.desk) .host:has(.m-d6f){top:var(--top);bottom:0;padding:0;z-index:30}
+.stage:not(.desk) .m-d6f{max-width:none;max-height:none;width:100%;height:100%;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
+.stage:not(.desk) .m-d6f .d6c-col{margin-top:10px}
+.stage:not(.desk) .m-d6f .d6-copy{padding-bottom:max(20px,env(safe-area-inset-bottom))}
