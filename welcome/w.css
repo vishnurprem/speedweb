@@ -921,3 +921,6 @@ img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height
 .ig-up .ig-top .ig-h+p{margin-top:8px}
 .ig-up .ig-bot{padding-top:6px}
 .ig-up .ig-top .ig-av.big+h3{margin-top:2px}
+
+/* centre, nudged 50px up (bottom margin of 100 lifts the centred card by 50) */
+.m-ig:not(.ig-sheet){margin-bottom:100px}
