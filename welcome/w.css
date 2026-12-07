@@ -835,4 +835,4 @@ button{font-family:inherit;cursor:pointer}
 @keyframes d6fLnk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .stage.rm .m-d6f .d6-cta,.stage.rm .m-d6f .d6-copy .lnk{animation:none}
 /* D6·F: halftone dots only at the top, none behind the headline and button */
-.m-d6f .ht{-webkit-mask:linear-gradient(200deg,#000 0,transparent 45%);mask:linear-gradient(200deg,#000 0,transparent 45%)}
+.m-d6f .ht{-webkit-mask:linear-gradient(200deg,#000 0,transparent 45%,transparent 60%,rgba(0,0,0,.32) 100%);mask:linear-gradient(200deg,#000 0,transparent 45%,transparent 60%,rgba(0,0,0,.32) 100%)}
