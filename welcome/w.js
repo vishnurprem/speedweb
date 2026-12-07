@@ -636,7 +636,10 @@ const V = [
       <p>Real people on what they know best. Learn something new in the time a reel takes.</p></div>
       <div class="ig-bot"><div class="ig-mut">${friends}<span><b>2,400 people</b> in Sydney listened today</span></div>
       <button class="ig-btn cta">${PLAYW}<span>Start listening</span></button></div></div>` };
-  V.push(ig2e);
+  const ig2f = {...ig2e, id:'ig2f', tag:'I2·F', name:'Welcome · light split', line:'White copy of the dark split.',
+    why:'<p><b>White copy of I2·E.</b> The same two-panel card: a white top with the faint burst, a light grey bottom with the friends row and Start listening. No “Not now”.</p>',
+    html() { return ig2e.html().replace('m-ig ig-dk ig-split', 'm-ig ig-split ig-lt').replace('lockup.png', 'lockup-dark.png'); } };
+  V.push(ig2e, ig2f);
 }
 
 /* ---------- run a direction ---------- */
