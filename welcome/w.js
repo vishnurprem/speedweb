@@ -729,6 +729,32 @@ const V = [
   r5.push(w7);
   shared.sec = 'Round 5 · Shared clip and ad, same rules';
   V.push(...r5, shared, guest, ad);
+
+  /* ---------- round 6 · Satish, 7 Dec eve: "Here's something worth listening to", length on the button,
+     "No sign-up needed" under it, no clip-title snippet (he couldn't read it, so it told him nothing) ---------- */
+  const dur = mmss(CL[14713].dur);
+  const mk6 = (h, sub = '', mut = '<b>People near you</b> loved this. You might too.') => `<div class="m-ig ig-split ig-lt ig-up"><div class="ig-top">${brand}<h3 class="ig-h">${h}</h3>${sub ? `<p>${sub}</p>` : ''}</div>
+    <div class="ig-bot">${mut ? `<div class="ig-mut"><span class="ig-stack">${av('R')}${av('M')}${av('A')}</span><span>${mut}</span></div>` : ''}
+    <button class="ig-btn cta">${PLAYW}<span>Play it</span><span class="r6-dur">· ${dur}</span></button><p class="r6-note">No sign-up needed</p></div></div>`;
+  const X = (id, tag, name, line, why, h, sub, mut) => ({...base, id, tag, sec:'', name, line, clip:() => 14713,
+    why:why + '<p class="r5-note"><b>All Round 6 cards</b> (Satish, 7 Dec eve): the clip’s length on the button (“Play it · 0:38”), “No sign-up needed” under it, and no clip-title row. He said he couldn’t read the full title, so it didn’t tell him anything.</p>',
+    html:() => mk6(h, sub, mut)});
+  const r6 = [
+    X('r6a', 'X1', '“Here’s something worth listening to”', 'Satish’s pick. The people row, Play it · 0:38, No sign-up needed.',
+      '<p><b>Satish liked this line.</b> It’s an offer, not a tagline. It hands you one good thing, and the button tells you exactly what it costs: 38 seconds and no account.</p>',
+      'Here’s something worth listening to.'),
+    X('r6b', 'X2', '“Hear something worth listening to”', 'The same as X1, but the headline is an invitation.',
+      '<p><b>The imperative version.</b> It reads like an invitation rather than a hand-over. Same structure as X1.</p>',
+      'Hear something worth listening to.'),
+    X('r6c', 'X3', '“Here’s something worth listening to” · no people row', 'The shortest card: headline, button, no sign-up line.',
+      '<p><b>Stripped back.</b> No people row at all, just the offer and the button. This is the closest to Instagram’s own small popups.</p>',
+      'Here’s something worth listening to.', '', ''),
+    X('r6d', 'X4', 'Curiosity headline + Round 6 button', 'W6/W7’s “Someone’s about to tell you…” with the new button.',
+      '<p><b>For comparison:</b> the curiosity headline you liked, with Satish’s button changes (the length, and No sign-up needed) and no clip snippet.</p>',
+      'Someone’s about to tell you something you didn’t know.'),
+  ];
+  r6[0].sec = 'Round 6 · “Worth listening to” (Satish, 7 Dec eve)';
+  V.push(...r6);
 }
 
 /* ---------- run a direction ---------- */
