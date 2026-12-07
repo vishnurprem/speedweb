@@ -678,7 +678,7 @@ const V = [
   /* social row: the people you're about to hear, or likes on the clip. Never a location head-count. */
   const MUT = {r5a:'<b>Rahul, Meera</b> and Arun are up first', r5b:'<b>Rahul and Meera</b> posted today',
     r5c:'<b>1.2K people</b> liked this one', r5d:'Swipe for <b>Rahul, Meera</b> and more', r5e:'<b>Rahul and Meera</b> are first in line',
-    r5f:'<b>Meera</b> goes first. It’s a good one.', r5s:'<b>Rahul, Meera</b> and 4 others follow Priya', r5g:'<b>1.2K people</b> liked this clip', r5ad:'<b>1.2K people</b> liked this clip'};
+    r5f:'<b>Meera</b> goes first. It’s a good one.', r5h:'<b>People near you</b> loved this. You might too.', r5s:'<b>Rahul, Meera</b> and 4 others follow Priya', r5g:'<b>1.2K people</b> liked this clip', r5ad:'<b>1.2K people</b> liked this clip'};
   const W = (id, tag, name, line, why, top, cta, hint, o = {}) => ({...base, id, tag, sec:'', name, line,
     why:why + '<p class="r5-note"><b>All Round 5 cards:</b> the light split Satish liked, sitting higher on the screen. No tagline, no “2,400 people in Sydney”, one button. Close with Escape or a tap outside.</p>',
     html:() => mk(typeof top === 'function' ? top() : top, cta, MUT[id] || hint), ...o});
@@ -721,6 +721,12 @@ const V = [
     '<p><b>Lower priority:</b> Satish said get the welcome right first. This carries the same rules: no tagline, it picks up the exact clip from the ad, one button.</p>',
     `${brand}<h3 class="ig-h">Here’s the one you tapped.</h3><blockquote class="ig-q">“Sound directors love using vegetables to create horror movie noises.”</blockquote>`,
     'Play it', '', {clip:() => 8632});
+  /* W7: W6's curiosity headline + the clip snippet (no play icon, the button plays it) + an interest line */
+  const w7 = W('r5h', 'W7', 'Welcome · curiosity + the clip', 'W6’s headline, the clip that’s coming, and “people near you loved this”.',
+    '<p><b>Your mix:</b> W6’s headline does the hooking, the clip snippet shows who’s about to tell you, and the button plays it (so no second play icon on the snippet).</p><p><b>Social line:</b> instead of a head-count (“2,400 people in Sydney”), it says the clip was loved nearby and that you might like it too. It’s about shared taste, not about strangers watching.</p>',
+    () => `${brand}<h3 class="ig-h">Someone’s about to tell you something you didn’t know.</h3>${clipRow(14713).replace(/<span class="ig-pl">.*?<\/span><\/div>$/, '</div>')}`,
+    'Play it', '', {clip:() => 14713});
+  r5.push(w7);
   shared.sec = 'Round 5 · Shared clip and ad, same rules';
   V.push(...r5, shared, guest, ad);
 }
