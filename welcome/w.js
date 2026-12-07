@@ -773,9 +773,8 @@ const V = [
       '<p><b>Kept, tightened.</b> The headline you liked, the exact line from the ad, and now who said it (the Station), so it feels like a person and not a slogan.</p>',
       () => mk7(`${brand}<h3 class="ig-h">Here’s the one you tapped.</h3>${q(adQ)}`)),
     A('r7b', 'A2', 'Ad · Part 2', '“You heard part one. Here’s how it ends.” The ad was the hook; the site finishes it.',
-      '<p><b>Part 1 in the ad, Part 2 here.</b> The ad ends on a question, and the site answers it. It’s the oldest trick in serial storytelling, and the strongest reason to tap. The card ticks off Part 1 so they know they’re in the right place.</p>',
-      () => mk7(`${brand}${eye('Part 2')}<h3 class="ig-h">You heard part one. Here’s how it ends.</h3>
-        <div class="r7-done"><span>✓</span>Part 1 · in the ad</div>${q('“So which vegetable sounds exactly like a bone snapping?”', 'Part 2')}`, 'Play part 2')),
+      '<p><b>Part 1 in the ad, Part 2 here.</b> The ad ends on a question, and the site answers it. It’s the oldest trick in serial storytelling, and the strongest reason to tap.</p>',
+      () => mk7(`${brand}${eye('Part 2')}<h3 class="ig-h">You heard part one. Here’s how it ends.</h3>${q('“So which vegetable sounds exactly like a bone snapping?”', 'Part 2')}`, 'Play part 2')),
     A('r7c', 'A3', 'Ad · “There’s more where that came from”', 'The ad clip, then what plays after it. Sells the feed, not the app.',
       '<p><b>The real promise of the landing:</b> not this one clip, but the next one, and the one after. The card shows the ad’s clip and the next one queued behind it, which is the feed’s whole idea in one glance.</p>',
       () => mk7(`${brand}<h3 class="ig-h">Liked that? There’s more where it came from.</h3>${q(adQ, 'From the ad')}
