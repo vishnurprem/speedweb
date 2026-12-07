@@ -834,3 +834,5 @@ button{font-family:inherit;cursor:pointer}
 @keyframes d6fCta{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes d6fLnk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .stage.rm .m-d6f .d6-cta,.stage.rm .m-d6f .d6-copy .lnk{animation:none}
+/* D6·F: halftone dots only at the top, none behind the headline and button */
+.m-d6f .ht{-webkit-mask:linear-gradient(200deg,#000 0,transparent 45%);mask:linear-gradient(200deg,#000 0,transparent 45%)}
