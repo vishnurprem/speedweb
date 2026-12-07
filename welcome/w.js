@@ -443,6 +443,20 @@ const V = [
   const it = (cls, x, y, r, body, extra = '') => `<div class="d6c-it ${cls}" style="left:${c6(x)};top:${c6(y, 'h')};--r:${r}deg;${extra}"><div class="d6c-ph"><div class="d6c-fl">${body}</div></div></div>`;
   const bubQ = o => `<q>${esc(o.q)}</q><small>${esc(CL[o.id].station)}</small>`;
   const stripQ = o => `<q>${esc(o.q)}</q><small>${esc(CL[o.id].station)}</small>`;
+  /* D6·D layouts (362x444 Figma basis): [x, y, rotate, anchorRight] + bubble look per arrangement */
+  const D6L = [
+    {pos:{d1:[18,40,0], b1:[116,20,0], d2:[270,186,0], b2:[18,169,0], s1:[14,325,3], s2:[204,315,-3], m1:[150,360,0], m2:[310,358,0], u1:[307,15,6], u2:[14,279,6], g1:[355,157,-2,1], g2:[172,283,-2]},
+     look:{b1:'a', b2:'b dk'}, tag:{g1:'k', g2:'w'}},
+    {pos:{d1:[257,40,0], b1:[18,20,0], d2:[18,186,0], b2:[116,169,0], s1:[181,325,-3], s2:[13,315,3], m1:[306,360,0], m2:[118,358,0], u1:[18,15,-6], u2:[311,279,-6], g1:[7,157,2], g2:[88,283,2]},
+     look:{b1:'b dk', b2:'a'}, tag:{g1:'w', g2:'k'}},
+    {pos:{s1:[14,18,-3], s2:[204,10,3], m1:[150,52,0], m2:[310,50,0], d1:[18,150,0], b1:[116,130,0], u1:[307,125,6], g1:[355,267,-2,1], d2:[270,296,0], b2:[18,279,0], u2:[14,389,6], g2:[172,393,-2]},
+     look:{b1:'a dk', b2:'b'}, tag:{g1:'w', g2:'k'}}];
+  const d6Layout = (h, i) => { const L = D6L[i % D6L.length];
+    Object.entries(L.pos).forEach(([sel, [x, y, r, ar]]) => { const el = $(`.d6c-it.${sel}`, h); if (!el) return;
+      el.style.left = (x / 3.62).toFixed(2) + '%'; el.style.top = (y / 4.44).toFixed(2) + '%'; el.style.right = 'auto';
+      el.style.transform = `translateX(${ar ? -100 : 0}%) rotate(${r}deg)`; }); };
+  const d6Look = (h, i, sel) => { const L = D6L[i % D6L.length]; const el = $(`.d6c-it.${sel} .d6c-bub`, h); if (el && L.look[sel]) el.className = 'd6c-bub ' + L.look[sel]; };
+  const d6Tag = (h, i, sel) => { const L = D6L[i % D6L.length]; const el = $(`.d6c-it.${sel} .d6c-tag`, h); if (el && L.tag[sel]) el.className = 'd6c-tag ' + L.tag[sel]; };
   const d6c = { id:'d6c', tag:'D6·C', name:'Conversation · less noisy', line:'Satish’s “less noisy D6”, from your Figma edit; captions change in sets.',
     why:'<p><b>Satish: “Can you try a less noisy version of D6.”</b> Built from your edit (111:7006): voice labels, disc bars, cream paper, #science and grain are gone; each bubble gets the audio icon, its duration and a hashtag; each paper strip gets its Station disc.</p><p><b>Motion:</b> everything lands on real spring physics (overshoot and settle), then floats gently. The audio icon and a ring on the disc show who is talking, switching between the two voices. Every 6 s the whole set changes: bubbles flip, discs spin, durations and hashtags drop in with the new clip’s own values.</p>',
     clip: h => (h && h._d6c != null ? D6C[h._d6c].b1.id : D6C[0].b1.id),
@@ -468,6 +482,7 @@ const V = [
         <button class="d6-cta cta ctaIn"><span class="pi">${PLAYW}</span>Start listening</button>${signIn}</div></div>`; },
     enter(h) {
       h._d6c = 0;
+      if (this.layouts) { const its = $$('.d6c-it', h); its.forEach(e => e.style.transition = 'none'); d6Layout(h, 0); void h.offsetWidth; its.forEach(e => e.style.transition = ''); }
       const ph = sel => $(`.d6c-it.${sel} .d6c-ph`, h);
       const talk = who => { ['b1', 'd1'].forEach(s => $(`.d6c-it.${s}`, h).classList.toggle('talk', who === 1)); ['b2', 'd2'].forEach(s => $(`.d6c-it.${s}`, h).classList.toggle('talk', who === 2)); };
       if (rmOn()) { $$('.d6c-ph', h).forEach(p => p.style.opacity = 1); talk(1); return; }
@@ -491,9 +506,10 @@ const V = [
       /* every 6 s the whole set changes to the next real clips */
       const swapText = (sel, html, from) => { const p = ph(sel); if (!p) return; away(p, from).then(() => { const box = $('.d6c-fl > *', p); box.innerHTML = html; physics(p, from, {k: 200, c: 14, T: .9, op0: 0}); }); };
       const turn = () => { if (!h.isConnected) return; h._d6c = (h._d6c + 1) % D6C.length; const E = D6C[h._d6c];
+        if (this.layouts) after(140, () => d6Layout(h, h._d6c));
         const bub = $('.d6c-it.b1 .d6c-bub', h), bub2 = $('.d6c-it.b2 .d6c-bub', h);
         [['b1', E.b1, bub, 0], ['b2', E.b2, bub2, 110]].forEach(([sel, o, el, d]) => after(d, () => { const p = ph(sel);
-          away(p, {rx: 75, s: .92}, 200).then(() => { $('q', el).textContent = o.q; $('small', el).textContent = CL[o.id].station; physics(p, {rx: -60, s: .92}, {k: 210, c: 15, T: .9, op0: .2}); }); }));
+          away(p, {rx: 75, s: .92}, 200).then(() => { $('q', el).textContent = o.q; $('small', el).textContent = CL[o.id].station; if (this.layouts) d6Look(h, h._d6c, sel); physics(p, {rx: -60, s: .92}, {k: 210, c: 15, T: .9, op0: .2}); }); }));
         [['d1', E.b1.id, 40], ['d2', E.b2.id, 150], ['m1', E.s1.id, 300], ['m2', E.s2.id, 360]].forEach(([sel, id, d]) => after(d, () => { const p = ph(sel);
           away(p, {ry: 90, s: .8}, 180).then(() => { $('img', p).src = st(id); physics(p, {ry: -90, s: .8}, {k: 230, c: 14, T: .8, op0: .3}); }); }));
         after(220, () => swapText('s1', stripQ(E.s1), {y: 30, r: -8, s: .9}));
@@ -501,7 +517,7 @@ const V = [
         [['u1', mmss(CL[E.b1.id].dur), 420], ['u2', mmss(CL[E.b2.id].dur), 520]].forEach(([sel, t, d]) => after(d, () => { const p = ph(sel);
           away(p, {y: -26, r: 20}, 170).then(() => { $('.d6c-dur', p).textContent = t; physics(p, {y: -60, r: 26}, {k: 300, c: 11, T: 1.0}); }); }));
         [['g1', E.t1, 560], ['g2', E.t2, 640]].forEach(([sel, t, d]) => after(d, () => { const p = ph(sel);
-          away(p, {x: 20, r: -16, s: .8}, 170).then(() => { $('.d6c-tag', p).textContent = t; physics(p, {x: 30, r: -24, s: .7}, {k: 220, c: 11}); }); }));
+          away(p, {x: 20, r: -16, s: .8}, 170).then(() => { $('.d6c-tag', p).textContent = t; if (this.layouts) d6Tag(h, h._d6c, sel); physics(p, {x: 30, r: -24, s: .7}, {k: 220, c: 11}); }); }));
         sfx('whoosh'); after(6000, turn); };
       after(6200, turn);
     },
@@ -509,6 +525,12 @@ const V = [
       anim($('.d6-copy', h), [{opacity:1}, {opacity:0, transform:'translateY(20px)'}], {duration:300}),
       anim($('.m-d6c', h), [{opacity:1}, {opacity:0}], {duration:480, delay:140})]); } };
   V.splice(at('d6b') + 1, 0, d6c);
+  const d6d = {...d6c, id:'d6d', tag:'D6·D', name:'Conversation · rearranging', layouts:true,
+    line:'D6·C, but the layout rearranges every time the clips change.',
+    why:'<p><b>D6·C plus a moving layout.</b> Each time a new set of clips lands, the whole arrangement changes too, cycling through three: as D6·C (white bubble on top), mirrored with the colours swapped (black on top, photos on the other side), and paper strips on top with the bubbles below. Cards glide to their new spots on a springy curve; bubble colour, pointer side and hashtag colour switch while each card is flipped.</p>',
+    html() { return d6c.html.call(this).replace('class="m-d6 m-d6c"', 'class="m-d6 m-d6c m-d6d"')
+      .replace('<div class="d6c-col">', '<div class="brandL d6d-brand"><img src="logo.png" alt="">SpeedRadio</div><div class="d6c-col">'); } };
+  V.splice(at('d6c') + 1, 0, d6d);
 
   const BP = burstPath(52, 28, 12, 5);
   const d7 = { id:'d7', tag:'D7', name:'Liquid glass', scrim:.32, line:'Frosted glass over the feed; a liquid burst glows through it.',

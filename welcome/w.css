@@ -817,3 +817,7 @@ button{font-family:inherit;cursor:pointer}
 .d6c-it.mini .d6c-mini{animation:d6cThump .9s ease-in-out infinite alternate}
 .d6c-it.m2 .d6c-mini{animation-delay:-.45s}
 .stage.rm .d6c-fl::before,.stage.rm .d6c-fl::after,.stage.rm .d6c-disc,.stage.rm .d6c-mini{animation:none!important}
+
+/* D6·D: cards glide between arrangements */
+.m-d6d .d6c-it{transition:left 1.05s cubic-bezier(.3,1.22,.4,1),top 1.05s cubic-bezier(.3,1.22,.4,1),transform 1.05s cubic-bezier(.3,1.22,.4,1)}
+.d6d-brand{position:relative;z-index:3;justify-content:flex-start;padding:16px 20px 2px;animation:fadeUp .35s .05s both}
