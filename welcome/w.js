@@ -711,9 +711,10 @@ const V = [
   ];
   r5[0].sec = 'Round 5 · Welcome copy, no re-advertising (Satish, 7 Dec pm)';
 
+  const clipRow2 = id => clipRow(id).replace(/<span class="ig-pl">.*?<\/span><\/div>$/, '</div>').replace('class="ig-clip"', 'class="ig-clip ig-clip2"');
   const shared = W('r5s', 'S1', 'Shared clip · one action', '“Priya thought you’d like this.” One button: listen.',
     '<p><b>Satish:</b> “I want to listen to the clip, but the action I have is Follow back. How do I listen to the clip?” So the one button plays it. Follow back comes after the clip ends, when it makes sense.</p><p><b>Copy:</b> “thought you’d like this” is warmer than “shared this clip with you”, and it’s what a friend would actually say.</p>',
-    () => `${av('P', 'big ring')}<h3><b>Priya</b> thought you’d like this</h3>${clipRow(14713)}`, 'Listen', '', {clip:() => 14713});
+    () => `${av('P', 'big ring')}<h3><b>Priya</b> thought you’d like this</h3>${clipRow2(14713)}`, 'Listen', '', {clip:() => 14713});
   const guest = W('r5g', 'S2', 'Shared by a guest · one action', '“Someone sent you this.” No name to show, so the clip leads.',
     '<p><b>Sharer not signed in</b> (Copy link while signed out). There’s no name, and never the guest handle. Satish called this the rarer case, so it stays simple: a human line, the clip, one button.</p>',
     () => `${brand}<h3 class="ig-h">Someone sent you this.</h3><p>Have a listen. It won’t take long.</p>${clipRow(14713)}`, 'Listen', '', {clip:() => 14713});
@@ -755,6 +756,42 @@ const V = [
   ];
   r6[0].sec = 'Round 6 · “Worth listening to” (Satish, 7 Dec eve)';
   V.push(...r6);
+
+  /* ---------- round 6 · from an ad (Instagram / Meta video ad, or a Google listing) ----------
+     They heard a few seconds in the ad and tapped. Pick that thread straight back up, then promise more like it. */
+  const AD = 8632, ad6 = mmss(CL[AD].dur), adQ = '“Sound directors love using vegetables to create horror movie noises.”';
+  const q = (txt, lbl = '') => `<blockquote class="ig-q r7-q">${lbl ? `<em class="r7-lbl">${lbl}</em>` : ''}${txt}<cite><img src="${st(AD)}" alt="">${esc(CL[AD].station)}</cite></blockquote>`;
+  const mk7 = (top, cta = 'Play it', mut = '<b>1.2K people</b> liked this clip', cls = '') => `<div class="m-ig ig-split ig-lt ig-up ${cls}"><div class="ig-top">${top}</div>
+    <div class="ig-bot">${mut ? `<div class="ig-mut"><span class="ig-stack">${av('R')}${av('M')}${av('A')}</span><span>${mut}</span></div>` : ''}
+    <button class="ig-btn cta">${PLAYW}<span>${cta}</span><span class="r6-dur">· ${ad6}</span></button><p class="r6-note">No sign-up needed</p></div></div>`;
+  const eye = t => `<span class="r7-eye">${t}</span>`;
+  const A = (id, tag, name, line, why, html) => ({...base, id, tag, sec:'', name, line, clip:() => AD,
+    why:why + '<p class="r5-note"><b>All ad cards:</b> they’ve already heard a few seconds in the ad, so the card picks that thread straight back up. Then it promises more like it. Same button as Round 6 (length + No sign-up needed). The Part 2 line, counts and names are placeholders.</p>',
+    html});
+  const r7 = [
+    A('r7a', 'A1', 'Ad · “Here’s the one you tapped”', 'Kept as asked. Station credit on the quote, Round 6 button.',
+      '<p><b>Kept, tightened.</b> The headline you liked, the exact line from the ad, and now who said it (the Station), so it feels like a person and not a slogan.</p>',
+      () => mk7(`${brand}<h3 class="ig-h">Here’s the one you tapped.</h3>${q(adQ)}`)),
+    A('r7b', 'A2', 'Ad · Part 2', '“You heard part one. Here’s how it ends.” The ad was the hook; the site finishes it.',
+      '<p><b>Part 1 in the ad, Part 2 here.</b> The ad ends on a question, and the site answers it. It’s the oldest trick in serial storytelling, and the strongest reason to tap. The card ticks off Part 1 so they know they’re in the right place.</p>',
+      () => mk7(`${brand}${eye('Part 2')}<h3 class="ig-h">You heard part one. Here’s how it ends.</h3>
+        <div class="r7-done"><span>✓</span>Part 1 · in the ad</div>${q('“So which vegetable sounds exactly like a bone snapping?”', 'Part 2')}`, 'Play part 2')),
+    A('r7c', 'A3', 'Ad · “There’s more where that came from”', 'The ad clip, then what plays after it. Sells the feed, not the app.',
+      '<p><b>The real promise of the landing:</b> not this one clip, but the next one, and the one after. The card shows the ad’s clip and the next one queued behind it, which is the feed’s whole idea in one glance.</p>',
+      () => mk7(`${brand}<h3 class="ig-h">Liked that? There’s more where it came from.</h3>${q(adQ, 'From the ad')}
+        <div class="r7-next"><img src="${st(14870)}" alt=""><span><em>Up next</em>${esc(CL[14870].title)}</span></div>`, 'Play it', '<b>Picked</b> to match this one')),
+    A('r7d', 'A4', 'Ad · “Here’s the full clip”', 'The ad only had room for a few seconds. Here’s the rest.',
+      '<p><b>Plain and honest.</b> The ad was a teaser, and this is the full thing. No cleverness needed. The tap was already a yes.</p>',
+      () => mk7(`${brand}<h3 class="ig-h">Here’s the full clip.</h3><p>The ad only had room for the first few seconds.</p>${q(adQ)}`, 'Play the full clip')),
+    A('r7e', 'A5', 'Google listing · “Good find”', 'For people arriving from a search result rather than an ad.',
+      '<p><b>From Google, not an ad.</b> A searcher chose this result, so congratulate the find and get out of the way. “Good find” is what a friend says when you show them something.</p>',
+      () => mk7(`${brand}<h3 class="ig-h">Good find.</h3><p>Hit play to hear it, then swipe for more like it.</p>${q(adQ)}`)),
+    A('r7f', 'A6', 'Ad · red, publicity feel', 'Brand-red top with the burst. Louder, more like the ad itself.',
+      '<p><b>The vibrant one.</b> The top panel goes SpeedRadio red with the burst, so the landing looks like a continuation of the ad they just saw. The quote sits on a white card, so the line stays the hero.</p>',
+      () => mk7(`<div class="ig-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="ig-h">You’ve got good taste.</h3><p>Here’s the clip from the ad, and more like it right after.</p>${q(adQ)}`, 'Play it', '<b>1.2K people</b> liked this clip', 'r7-red')),
+  ];
+  r7[0].sec = 'Round 6 · From an ad or a Google listing';
+  V.push(...r7);
 }
 
 /* ---------- run a direction ---------- */

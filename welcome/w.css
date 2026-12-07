@@ -928,3 +928,21 @@ img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height
 /* ---------- round 6 ---------- */
 .ig-btn .r6-dur{font-weight:500;opacity:.8;margin-left:-3px}
 .ig-split .r6-note{margin:8px 0 0;font:500 12px/16px Inter;color:#6b6b6b;text-align:center}
+
+/* S1: snippet without a play icon, title up to two lines */
+.ig-clip2 b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* ---------- round 6 · from an ad ---------- */
+.r7-eye{display:inline-block;margin:12px 0 -4px;padding:3px 9px;border-radius:99px;background:#EA1C25;color:#fff;font:700 10.5px/14px Inter;letter-spacing:.08em;text-transform:uppercase}
+.ig-split .ig-top .r7-q{margin-top:14px;position:relative}
+.r7-q .r7-lbl{display:block;font:700 10.5px/14px Inter;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#EA1C25;margin-bottom:4px}
+.r7-q cite{display:flex;align-items:center;gap:6px;margin-top:8px;font:500 12px Inter;font-style:normal;color:#6b6b6b}
+.r7-q cite img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+.r7-done{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 12px;border-radius:12px;border:1px dashed #d4d4d4;font:500 12.5px Inter;color:#8a8a8a;text-align:left}
+.r7-done span{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#12b886;color:#fff;font:700 11px Inter}
+.r7-next{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px;border-radius:12px;border:1px solid #ececec;text-align:left}
+.r7-next img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none}
+.r7-next span{font:600 12.5px/16px Inter;color:#111;min-width:0}.r7-next em{display:block;font:700 10px Inter;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#EA1C25}
+.r7-red .ig-top{background:#EA1C25}.r7-red .ig-top::before{opacity:.18!important;filter:brightness(2)}
+.r7-red .ig-top .ig-h{color:#fff}.r7-red .ig-top>p{color:rgba(255,255,255,.88)}
+.r7-red .ig-top .r7-q{background:#fff!important}
+.ig-split .ig-top>p,.ig-split .ig-h{text-wrap:balance}
