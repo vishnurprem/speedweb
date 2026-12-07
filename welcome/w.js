@@ -791,6 +791,20 @@ const V = [
   ];
   r7[0].sec = 'Round 6 · From an ad or a Google listing';
   V.push(...r7);
+  /* SpeedRadio's own ad on Instagram (a brand ad, not a clip ad): they tapped Play or the link and landed here */
+  const B = (id, tag, name, line, why, h, sub, eyeTxt) => ({...base, id, tag, sec:'', name, line, clip:() => 14713,
+    why:why + '<p class="r5-note"><b>SpeedRadio brand ad:</b> they saw an ad for SpeedRadio itself on Instagram and tapped Play or the link. They’ve already been sold the idea, so the card doesn’t repeat it. It just delivers what the ad promised. Round 6 button (length + No sign-up needed).</p>',
+    html:() => { const s = mk6(h, sub); return eyeTxt ? s.replace(brand, brand + eye(eyeTxt)) : s; }});
+  V.push(
+    B('r7g', 'A7', 'Brand ad · “You made it”', 'Delivers the first clip the ad promised.',
+      '<p><b>The ad made a promise, and this keeps it.</b> “You made it” is a warm hello that assumes they came on purpose, which they did. Then straight to the first clip.</p>',
+      'You made it.', 'Here’s your first clip. Swipe whenever you fancy something new.'),
+    B('r7h', 'A8', 'Brand ad · “Welcome over from Instagram”', 'Names where they came from, and says there’s no app to download.',
+      '<p><b>Source-aware.</b> People tapping an Instagram ad often expect an app store. Telling them it plays right here, with nothing to download, removes the biggest reason to bounce.</p>',
+      'Welcome over from Instagram.', 'No app to download. Your first clip plays right here.', 'From Instagram'),
+    B('r7i', 'A9', 'Brand ad · “That was the ad”', '“That was the ad. Here’s the real thing.” Confident and short.',
+      '<p><b>The confident one.</b> It admits the ad was an ad and hands over the real thing. That bit of honesty is disarming, and it makes the first clip feel like the payoff.</p>',
+      'That was the ad. Here’s the real thing.'));
 }
 
 /* ---------- run a direction ---------- */
