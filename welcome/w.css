@@ -820,5 +820,5 @@ button{font-family:inherit;cursor:pointer}
 
 /* D6·D: cards glide between arrangements */
 .m-d6d .d6c-it{transition:left 1.05s cubic-bezier(.3,1.22,.4,1),top 1.05s cubic-bezier(.3,1.22,.4,1),transform 1.05s cubic-bezier(.3,1.22,.4,1)}
-.d6d-brand{position:relative;z-index:3;justify-content:flex-start;padding:0 0 10px;opacity:0;animation:fadeUp .35s 1.75s forwards}
+.d6d-brand{position:relative;z-index:3;justify-content:flex-start;padding:0;margin-bottom:-2px;opacity:0;animation:fadeUp .35s 1.75s forwards}
 .d6d-brand img{width:160px;height:auto;aspect-ratio:953/190;display:block}
