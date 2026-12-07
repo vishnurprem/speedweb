@@ -729,6 +729,8 @@ const V = [
     'Play it', '', {clip:() => 14713});
   r5.push(w7);
   shared.sec = 'Round 5 · Shared clip and ad, same rules';
+  /* every S1 card: No sign-up needed under Listen */
+  { const h0 = shared.html; shared.html = () => h0().replace(/<\/button><\/div><\/div>$/, '</button><p class="r6-note">No sign-up needed</p></div></div>'); }
   /* S1 follower-count states: none, and lots */
   const MROW = /<div class="ig-mut">[\s\S]*?<\/span><\/div>/;
   const s1v = (id, tag, name, line, why, row) => ({...shared, id, tag, sec:'', name, line,
@@ -736,7 +738,7 @@ const V = [
   const s1n = s1v('r5s2', 'S1·A', 'Shared clip · no followers, No sign-up needed', 'No people row; “No sign-up needed” under Listen.',
     '<p><b>No followers, and no mutual friends to show.</b> A zero count looks sad, so the row goes, and the space under the button says what matters more: you can listen without an account.</p>',
     '');
-  { const h0 = s1n.html; s1n.html = () => h0().replace(/<\/button><\/div><\/div>$/, '</button><p class="r6-note">No sign-up needed</p></div></div>'); }
+
   const s1x = s1v('r5s3', 'S1·B', 'Shared clip · no followers, no row', 'The same case with the row simply left out.',
     '<p><b>The quietest fix:</b> with nothing to show, the bottom panel is just the button.</p>', '');
   const s1m = s1v('r5s4', 'S1·C', 'Shared clip · 50+ followers', '“Rahul, Meera and 57 others follow Priya.”',
