@@ -750,9 +750,9 @@ const V = [
   const s1k = s1v('r5s5', 'S1·D', 'Shared clip · Priya hearted it', '“Priya loved this one.” Her own ♥ is the proof.',
     '<p><b>Replaces “Followed by 1.2K people”</b>, which can’t be true at launch. Priya hearting the clip is real data from day one, and a friend’s taste beats a stranger count.</p>' + LR,
     `<div class="ig-mut">${av('P')}<span>${HEART} <b>Priya</b> loved this one</span></div>`);
-  const s1e = s1v('r5s6', 'S1·E', 'Shared clip · Priya replayed it', '“Priya played this 3 times.” Honest and intriguing.',
-    '<p><b>A replay count from one person</b> says more than a big number. If your friend listened three times, there’s something in it. Show it from 2 plays up.</p>' + LR,
-    `<div class="ig-mut">${av('P')}<span><b>Priya</b> played this 3 times</span></div>`);
+  const s1e = s1v('r5s6', 'S1·E', 'Shared clip · Priya replayed it', '“Priya played this 3 times” + “24 people liked this clip this week”.',
+    '<p><b>A replay count from one person</b> says more than a big number. If your friend listened three times, there’s something in it. Show it from 2 plays up.</p><p><b>Second line, the clip’s likes:</b> a small, honest number for launch. Show it once a clip has 10+ likes, otherwise drop the line.</p>' + LR,
+    `<div class="ig-mut">${av('P')}<span><b>Priya</b> played this 3 times</span></div><div class="ig-mut r8-2"><span>${HEART} <b>24 people</b> liked this clip this week</span></div>`);
   const s1f = s1v('r5s7', 'S1·F', 'Shared clip · Priya’s note', 'Her own words on the share: “Made me rethink my mornings.”',
     '<p><b>Needs an optional note at share time</b> (like Instagram’s message box when you send a reel). A line in your friend’s own words is the strongest social proof there is. If she adds no note, fall back to S1·D or S1·E.</p>' + LR,
     `<div class="ig-mut">${av('P')}<span><b>Priya:</b> “Made me rethink my mornings.”</span></div>`);
