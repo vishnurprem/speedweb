@@ -799,3 +799,21 @@ button{font-family:inherit;cursor:pointer}
 .d6c-bub .ai .l3{stroke-dasharray:10 200;animation:d6cL3 1s cubic-bezier(.167,.167,.667,1) infinite;animation-play-state:paused}
 @keyframes d6cL4{0%{stroke-dasharray:20 200}24%{stroke-dasharray:80 200}48%{stroke-dasharray:30 200}72%{stroke-dasharray:60 200}96%{stroke-dasharray:20 200}100%{stroke-dasharray:20 200}}
 .d6c-bub .ai .l4{stroke-dasharray:20 200;animation:d6cL4 1s cubic-bezier(.167,.167,.667,1) infinite;animation-play-state:paused}
+
+/* D6·C (d6c: everyone plays): both voices and both strip Stations breathe at once, slightly out of step */
+.d6c-it.disc .d6c-fl::before{animation:d6cRing 1.6s ease-out infinite}
+.d6c-it.disc .d6c-fl::after{animation:d6cRing 1.6s ease-out .8s infinite}
+.d6c-it.d2 .d6c-fl::before{animation-delay:-.55s}.d6c-it.d2 .d6c-fl::after{animation-delay:.25s}
+.d6c-it.disc .d6c-disc{animation:d6cThump .8s ease-in-out infinite alternate}
+.d6c-it.d2 .d6c-disc{animation-delay:-.4s}
+.d6c-bub .ai{transform:scale(1.02)}
+.d6c-bub .ai line{animation-play-state:running!important}
+.d6c-it.b2 .d6c-bub .ai line{animation-delay:-.45s}
+/* small strip discs: same breathing, smaller ring so nothing shifts */
+.d6c-it.mini .d6c-fl::before,.d6c-it.mini .d6c-fl::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid #fff;opacity:0;pointer-events:none;animation:d6cRingS 1.8s ease-out infinite}
+.d6c-it.mini .d6c-fl::after{animation-delay:.9s}
+.d6c-it.m2 .d6c-fl::before{animation-delay:-.7s}.d6c-it.m2 .d6c-fl::after{animation-delay:.2s}
+@keyframes d6cRingS{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.2);opacity:0}}
+.d6c-it.mini .d6c-mini{animation:d6cThump .9s ease-in-out infinite alternate}
+.d6c-it.m2 .d6c-mini{animation-delay:-.45s}
+.stage.rm .d6c-fl::before,.stage.rm .d6c-fl::after,.stage.rm .d6c-disc,.stage.rm .d6c-mini{animation:none!important}
