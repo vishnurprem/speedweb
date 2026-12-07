@@ -611,7 +611,7 @@ const V = [
     why:'<p><b>Same card, landing on speedradio.com.</b> Satish: “If you fuck it up here, this defines everything”, so the welcome, the shared link and the ad all use this one card.</p><p><b>What it is first:</b> “Spoken clips. Under a minute.” <b>Then the benefit, not the feature:</b> learn something in the time a reel takes. <b>Then people:</b> friends’ faces and how many listened today.</p><p>Light card. Not dark, not a full page, no collage. Counts are placeholders.</p>',
     clip:() => 14627,
     html:() => `<div class="m-ig m-ig2"><div class="ig-brand"><img src="lockup-dark.png" alt="SpeedRadio"></div><h3 class="ig-h">Spoken clips.<br>Under a minute.</h3>
-      <p>Real people on what they know best. Learn something new in the time a reel takes.</p>
+      <p>Short audio clips from real people and Stations.</p>
       <div class="ig-mut">${friends}<span><b>2,400 people</b> in Sydney listened today</span></div>
       <button class="ig-btn cta">${PLAYW}<span>Start listening</span></button>${no}</div>` };
 
@@ -633,7 +633,7 @@ const V = [
   const ig2e = {...ig2, id:'ig2e', tag:'I2·E', sec:'', name:'Welcome · dark split', line:'Your Figma edit: dark top with faint burst, social row + CTA below.',
     why:'<p><b>Your edit (127:9894).</b> The dark welcome card split in two: a near-black top with a faint burst holds the lockup, headline and benefit; a lighter bottom holds the friends row and Start listening. No “Not now”. Close it with Escape or by tapping outside.</p>',
     html:() => `<div class="m-ig ig-dk ig-split"><div class="ig-top"><div class="ig-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="ig-h">Spoken clips.<br>Under a minute.</h3>
-      <p>Real people on what they know best. Learn something new in the time a reel takes.</p></div>
+      <p>Short audio clips from real people and Stations.</p></div>
       <div class="ig-bot"><div class="ig-mut">${friends}<span><b>2,400 people</b> in Sydney listened today</span></div>
       <button class="ig-btn cta">${PLAYW}<span>Start listening</span></button></div></div>` };
   const ig2f = {...ig2e, id:'ig2f', tag:'I2·F', name:'Welcome · light split', line:'White copy of the dark split.',
