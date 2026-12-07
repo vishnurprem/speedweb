@@ -739,7 +739,7 @@ const V = [
     <button class="ig-btn cta">${PLAYW}<span>Play it</span><span class="r6-dur">· ${dur}</span></button><p class="r6-note">No sign-up needed</p></div></div>`;
   const X = (id, tag, name, line, why, h, sub, mut) => ({...base, id, tag, sec:'', name, line, clip:() => 14713,
     why:why + '<p class="r5-note"><b>All Round 6 cards</b> (Satish, 7 Dec eve): the clip’s length on the button (“Play it · 0:38”), “No sign-up needed” under it, and no clip-title row. He said he couldn’t read the full title, so it didn’t tell him anything.</p>',
-    html:() => mk6(h, sub, mut)});
+    html:() => mk6(h, sub || 'Short clips of 1 min or less, delivered in a swipeable feed.', mut)});
   const r6 = [
     X('r6a', 'X1', '“Here’s something worth listening to”', 'Satish’s pick. The people row, Play it · 0:38, No sign-up needed.',
       '<p><b>Satish liked this line.</b> It’s an offer, not a tagline. It hands you one good thing, and the button tells you exactly what it costs: 38 seconds and no account.</p>',
