@@ -578,6 +578,72 @@ const V = [
   V.splice(at('d4'), 1);
 }
 
+/* ---------- round 4 · Instagram-simple (Satish call, 7 Dec) ----------
+   Small light popups, like Instagram's "X shared this reel with you", plus a little more:
+   a real person, friends, a like count, and the clip itself alive behind the card. */
+{
+  const AV = {P:'linear-gradient(135deg,#ff8a3d,#EA1C25)', R:'#3d7bfd', M:'#f5a524', A:'#12b886', S:'#9b5de5'};
+  const av = (n, cls = '') => `<i class="ig-av ${cls}" style="--c:${AV[n]}">${n}</i>`;
+  const friends = `<span class="ig-stack">${av('R')}${av('M')}${av('A')}</span>`;
+  const clipRow = id => `<div class="ig-clip"><img src="${st(id)}" alt=""><div><b>${esc(CL[id].title)}</b><span>${esc(CL[id].station)} · ${mmss(CL[id].dur)} · ♥ 1.2K</span></div><span class="ig-pl">${PLAYW}</span></div>`;
+  const no = '<button class="x ig-no">Not now</button>';
+  /* the clip behind the popup is visibly alive: its art fills the card and captions roll silently */
+  function alive(id) {
+    loadCard(id); card.style.setProperty('--art', `url(${st(id)})`); stage.classList.add('igbg');
+    host._cleanup = () => { stage.classList.remove('igbg'); card.style.removeProperty('--art'); };
+    let k = 0;
+    const step = () => {
+      if (!A.paused || !cueList.length) return;
+      const l0 = $('.l0', card); if (!l0) return;
+      l0.style.opacity = 0;
+      setTimeout(() => { l0.textContent = cueList[k].x; $('.l1', card).textContent = k > 0 ? cueList[k - 1].x : ''; $('.l2', card).textContent = k > 1 ? cueList[k - 2].x : ''; l0.style.opacity = 1;
+        const nx = cueList[k + 1] ? (cueList[k + 1].a - cueList[k].a) * 1000 : 2600; k = (k + 1) % cueList.length; after(Math.min(3200, Math.max(1500, nx)), step); }, 120);
+    };
+    after(200, step);
+  }
+  const base = {scrim:.22, exit(h) { const m = h.firstElementChild;
+    return Promise.all([flyTo($('.ig-clip img, .ig-q', h), $('.win', card), {dur:520, fade:true}),
+      anim(m, [{opacity:1, transform:'none'}, {opacity:0, transform:m.classList.contains('ig-sheet') ? 'translateY(110%)' : 'scale(.92)'}], {duration:380, delay:80})]); } };
+
+  const ig1 = {...base, id:'ig1', tag:'I1', sec:'Round 4 · Instagram-simple (Satish, 7 Dec)', name:'Shared clip · Instagram card',
+    line:'“Priya shared this clip with you.” Small card, real person, friends.',
+    why:'<p><b>Satish, 7 Dec:</b> “It needs to feel exactly like somebody has shared something from Instagram, with a little bit more.” Small, light, and it can’t be a full page.</p><p><b>Instagram part:</b> the sharer’s face and name, “Follow each other”, mutual friends, Follow back / Not now.</p><p><b>A little more:</b> the clip itself (title, Station, length, likes) as a tappable row. The clip keeps playing its captions behind the card.</p><p><b>Fixes sharing:</b> uses the sharer’s real name, never the “BrokenSquirrel16” handle. Names and counts here are placeholders.</p>',
+    clip:() => 14713,
+    enter() { alive(14713); },
+    html:() => `<div class="m-ig m-ig1">${av('P', 'big ring')}<h3><b>Priya</b> shared this clip with you</h3><p>Follow each other to hear what friends share.</p>
+      <div class="ig-mut">${friends}<span><b>Rahul, Meera</b> and 4 others follow Priya</span></div>${clipRow(14713)}
+      <button class="ig-btn cta">Follow back</button>${no}</div>` };
+
+  const ig1b = {...ig1, id:'ig1b', tag:'I1·B', sec:'', name:'Shared clip · bottom sheet',
+    line:'Same, as a sheet that slides up after the clip is already on screen.',
+    why:'<p><b>Instagram’s other pattern.</b> The page opens on the shared clip first; a beat later a short sheet slides up from the bottom. The top half of the screen (the clip and its captions) stays fully visible.</p><p>One thumb reach for Follow back. Not now drops the sheet and leaves you on the clip.</p>',
+    html:() => `<div class="m-ig ig-sheet"><span class="ig-grab"></span><div class="ig-row">${av('P', 'mid ring')}<div><h3><b>Priya</b> shared this clip with you</h3><p>Follow each other to hear what friends share.</p></div></div>
+      <div class="ig-mut">${friends}<span><b>Rahul, Meera</b> and 4 others follow Priya</span></div>${clipRow(14713)}
+      <div class="ig-btns"><button class="ig-btn cta">Follow back</button>${no}</div></div>` };
+
+  const ig2 = {...base, id:'ig2', tag:'I2', sec:'', name:'Welcome · Instagram card',
+    line:'Landing on speedradio.com: says what it is, the benefit, and who’s listening.',
+    why:'<p><b>Same card, landing on speedradio.com.</b> Satish: “If you fuck it up here, this defines everything”, so the welcome, the shared link and the ad all use this one card.</p><p><b>What it is first:</b> “Spoken clips. Under a minute.” <b>Then the benefit, not the feature:</b> learn something in the time a reel takes. <b>Then people:</b> friends’ faces and how many listened today.</p><p>Light card, the clip alive behind it. Not dark, not a full page, no collage. Counts are placeholders.</p>',
+    clip:() => 14627,
+    enter() { alive(14627); },
+    html:() => `<div class="m-ig m-ig2"><div class="ig-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="ig-h">Spoken clips.<br>Under a minute.</h3>
+      <p>Real people on what they know best. Learn something new in the time a reel takes.</p>
+      <div class="ig-mut">${friends}<span><b>2,400 people</b> in Sydney listened today</span></div>
+      <button class="ig-btn cta">${PLAYW}<span>Start listening</span></button>${no}</div>` };
+
+  const ig3 = {...base, id:'ig3', tag:'I3', sec:'', name:'From an ad · Instagram card',
+    line:'Paid-ad landing: the clip you tapped, its Station, and its likes.',
+    why:'<p><b>Same card, arriving from a paid ad.</b> It picks up the exact clip from the ad: the Station (with a Follow, like a creator on Instagram), the line you saw, and how many people liked it.</p><p>One button plays it. Swiping on to the next clip is the feed itself, so the card doesn’t need to explain it.</p>',
+    clip:() => 8632,
+    enter() { alive(8632); },
+    html:() => `<div class="m-ig m-ig3"><div class="ig-row">${`<img class="ig-st ring" src="${st(8632)}" alt="">`}<div><h3><b>${esc(CL[8632].station)}</b></h3><p>Station · 3.1K</p></div><button class="ig-fol">Follow</button></div>
+      <blockquote class="ig-q">“Sound directors love using vegetables to create horror movie noises.”</blockquote>
+      <div class="ig-mut">${friends}<span><b>1.2K people</b> liked this clip · ${mmss(CL[8632].dur)}</span></div>
+      <button class="ig-btn cta">${PLAYW}<span>Play the clip</span></button>${no}</div>` };
+
+  V.push(ig1, ig1b, ig2, ig3);
+}
+
 /* ---------- run a direction ---------- */
 let cur = 0, busy = false;
 function show(i, {sound = false} = {}) {
@@ -616,7 +682,7 @@ $$('#cookie [data-ck]').forEach(b => b.onclick = () => { cookieEl.classList.remo
 
 /* ---------- preview controls ---------- */
 const vlist = $('#vlist');
-vlist.innerHTML = V.map((v, i) => `<button data-i="${i}"><i>${v.tag}</i><div><b>${esc(v.name)}</b><span>${esc(v.line)}</span></div></button>`).join('');
+vlist.innerHTML = V.map((v, i) => `${v.sec ? `<h5 class="vsec">${esc(v.sec)}</h5>` : ''}<button data-i="${i}"><i>${v.tag}</i><div><b>${esc(v.name)}</b><span>${esc(v.line)}</span></div></button>`).join('');
 $$('button', vlist).forEach(b => b.onclick = () => { show(+b.dataset.i, {sound:true}); setHash(); closePanel(); });
 function paint() {
   $$('button', vlist).forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === cur));
