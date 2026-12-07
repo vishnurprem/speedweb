@@ -424,12 +424,12 @@ const V = [
   /* ---------- D6·C · less noisy D6 (Vishnu's Figma 111:7006, after Satish: "a less noisy version of D6") ---------- */
   /* every line is a real caption from the clip it is credited to; hashtags are that clip's own tags */
   const D6C = [
-    {b1:{id:14098, q:'You want to know what the diagnosis of narcissistic personality disorder is.'}, b2:{id:14098, q:'So it is a stable, persistent pattern of personality functioning…'},
-     s1:{id:8632, q:'Sound directors love using vegetables to create horror movie noises.'}, s2:{id:719, q:'It’s truly empty calories.'}, t1:'#toxicbehavior', t2:'#diagnosticcriteria'},
-    {b1:{id:14713, q:'My journaling practice is I DM with my soul every morning.'}, b2:{id:14713, q:'This is not for anyone else to read.'},
-     s1:{id:14870, q:'…equal levels of all frequencies audible to the human ear.'}, s2:{id:3822, q:'My goal is to get my abs to pop just a little bit…'}, t1:'#journalingpractice', t2:'#gratitudebenefits'},
-    {b1:{id:14627, q:'The tragedy of the commons is where you have a commons…'}, b2:{id:14627, q:'Basically, the commons gets ruined.'},
-     s1:{id:8632, q:'This can sound just like bones breaking.'}, s2:{id:719, q:'It doesn’t provide any vitamins.'}, t1:'#sustainability', t2:'#commonsissue'}];
+    {b1:{id:14098, q:'You want to know what the diagnosis of narcissistic personality disorder is.'}, b2:{id:14713, q:'Just get it out, word vomit, right?'},
+     s1:{id:8632, q:'Sound directors love using vegetables to create horror movie noises.'}, s2:{id:719, q:'It’s truly empty calories.'}, t1:'#toxicbehavior', t2:'#gratitudebenefits'},
+    {b1:{id:14627, q:'The tragedy of the commons is where you have a commons…'}, b2:{id:719, q:'It doesn’t provide any vitamins.'},
+     s1:{id:14870, q:'…equal levels of all frequencies audible to the human ear.'}, s2:{id:3822, q:'My goal is to get my abs to pop just a little bit…'}, t1:'#sustainability', t2:'#emptycalories'},
+    {b1:{id:3822, q:'It feels really good and it works both my upper and lower abs.'}, b2:{id:8632, q:'This can sound just like bones breaking.'},
+     s1:{id:14713, q:'And gratitude is one of the most scientifically backed ways to have a better life.'}, s2:{id:14627, q:'The commons gets destroyed.'}, t1:'#corework', t2:'#movieeffects'}];
   /* damped spring sampled into keyframes: real overshoot and settle instead of a bezier guess */
   const springVals = (k = 180, c = 13, n = 46, T = 1.0) => { const out = []; let x = 0, v = 0; const dt = 1 / 600, steps = Math.round(T / dt), every = Math.max(1, Math.floor(steps / n));
     for (let i = 0; i <= steps; i++) { if (i % every === 0) out.push(x); const a = -k * (x - 1) - c * v; v += a * dt; x += v * dt; } out.push(1); return out; };
@@ -451,7 +451,7 @@ const V = [
       <div class="d6c-col"><div class="d6c-art">
         ${it('disc d1', 18, 40, 0, `<div class="d6c-disc"><img src="${st(E.b1.id)}" alt=""></div>`, 'width:24cqw')}
         ${it('bub b1', 116, 20, 0, `<div class="d6c-bub a"><img class="ai" src="../media/audio-indicator.gif" alt="">${bubQ(E.b1)}</div>`, 'width:63cqw')}
-        ${it('disc d2', 270, 186, 0, `<div class="d6c-disc"><img src="${st(E.b2.id)}" alt="" style="transform:scale(1.5)"></div>`, 'width:20.4cqw')}
+        ${it('disc d2', 270, 186, 0, `<div class="d6c-disc"><img src="${st(E.b2.id)}" alt=""></div>`, 'width:20.4cqw')}
         ${it('bub b2', 18, 169, 0, `<div class="d6c-bub b dk"><img class="ai" src="../media/audio-indicator.gif" alt="">${bubQ(E.b2)}</div>`, 'width:63cqw')}
         ${it('strip s1', 14, 325, 3, `<div class="d6c-strip">${stripQ(E.s1)}</div>`, 'width:46.1cqw')}
         ${it('strip s2', 204, 315, -3, `<div class="d6c-strip">${stripQ(E.s2)}</div>`, 'width:40cqw')}
