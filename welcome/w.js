@@ -450,9 +450,9 @@ const V = [
       return `<div class="m-d6 m-d6c">${X}<div class="ht"></div>
       <div class="d6c-col"><div class="d6c-art">
         ${it('disc d1', 18, 40, 0, `<div class="d6c-disc"><img src="${st(E.b1.id)}" alt=""></div>`, 'width:24cqw')}
-        ${it('bub b1', 116, 20, 0, `<div class="d6c-bub a"><span class="ai" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${bubQ(E.b1)}</div>`, 'width:63cqw')}
+        ${it('bub b1', 116, 20, 0, `<div class="d6c-bub a"><svg class="ai" viewBox="0 0 96 96" aria-hidden="true"><line class="l1" x1="24" y1="76" x2="24" y2="19.75" pathLength="100"/><line class="l2" x1="40" y1="76" x2="40" y2="19.75" pathLength="100"/><line class="l3" x1="56" y1="76" x2="56" y2="19.75" pathLength="100"/><line class="l4" x1="72" y1="76" x2="72" y2="19.75" pathLength="100"/></svg>${bubQ(E.b1)}</div>`, 'width:63cqw')}
         ${it('disc d2', 270, 186, 0, `<div class="d6c-disc"><img src="${st(E.b2.id)}" alt=""></div>`, 'width:20.4cqw')}
-        ${it('bub b2', 18, 169, 0, `<div class="d6c-bub b dk"><span class="ai" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${bubQ(E.b2)}</div>`, 'width:63cqw')}
+        ${it('bub b2', 18, 169, 0, `<div class="d6c-bub b dk"><svg class="ai" viewBox="0 0 96 96" aria-hidden="true"><line class="l1" x1="24" y1="76" x2="24" y2="19.75" pathLength="100"/><line class="l2" x1="40" y1="76" x2="40" y2="19.75" pathLength="100"/><line class="l3" x1="56" y1="76" x2="56" y2="19.75" pathLength="100"/><line class="l4" x1="72" y1="76" x2="72" y2="19.75" pathLength="100"/></svg>${bubQ(E.b2)}</div>`, 'width:63cqw')}
         ${it('strip s1', 14, 325, 3, `<div class="d6c-strip">${stripQ(E.s1)}</div>`, 'width:46.1cqw')}
         ${it('strip s2', 204, 315, -3, `<div class="d6c-strip">${stripQ(E.s2)}</div>`, 'width:40cqw')}
         ${it('mini m1', 150, 360, 0, `<div class="d6c-mini"><img src="${st(E.s1.id)}" alt=""></div>`, 'width:13cqw')}
