@@ -587,7 +587,7 @@ const V = [
   const friends = `<span class="ig-stack">${av('R')}${av('M')}${av('A')}</span>`;
   const clipRow = id => `<div class="ig-clip"><img src="${st(id)}" alt=""><div><b>${esc(CL[id].title)}</b><span>${esc(CL[id].station)} · ${mmss(CL[id].dur)} · ♥ 1.2K</span></div><span class="ig-pl">${PLAYW}</span></div>`;
   const no = '<button class="x ig-no">Not now</button>';
-  const base = {scrim:.22, exit(h) { const m = h.firstElementChild;
+  const base = {scrim:.6, exit(h) { const m = h.firstElementChild;
     return Promise.all([flyTo($('.ig-clip img, .ig-q', h), $('.win', card), {dur:520, fade:true}),
       anim(m, [{opacity:1, transform:'none'}, {opacity:0, transform:m.classList.contains('ig-sheet') ? 'translateY(110%)' : 'scale(.92)'}], {duration:380, delay:80})]); } };
 
