@@ -755,7 +755,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes d6cFloat{from{transform:translateY(-.55cqw) rotate(-.35deg)}to{transform:translateY(.55cqw) rotate(.35deg)}}
 .d6c-bub{position:relative;border:2px solid #111;border-radius:4cqw;padding:3.04cqw 3.3cqw 3.3cqw;color:#111;box-shadow:1.6cqw 1.6cqw 0 #111;
   background:url(tex-comic-08.png) right -6cqw top -10cqw/62% auto no-repeat,#fff}
-.d6c-bub.dk{color:#fff;background:url(tex-comic-08.png) right -6cqw top -10cqw/62% auto no-repeat,#111;box-shadow:1.6cqw 1.6cqw 0 rgba(255,255,255,.9)}
+.d6c-bub.dk{color:#fff;background:url(tex-comic-08.png) left -6cqw top -10cqw/62% auto no-repeat,#111;box-shadow:1.6cqw 1.6cqw 0 rgba(255,255,255,.9)}
 .d6c-bub.a::before{content:"";position:absolute;left:-3.6cqw;top:4.1cqw;border-style:solid;border-width:2.4cqw 3.4cqw 2.4cqw 0;border-color:transparent #111 transparent transparent}
 .d6c-bub.b::before{content:"";position:absolute;right:-3.6cqw;top:4.1cqw;border-style:solid;border-width:2.4cqw 0 2.4cqw 3.4cqw;border-color:transparent transparent transparent #111}
 .d6c-bub .ai{display:block;width:7.2cqw;height:7.2cqw;margin-bottom:.4cqw;opacity:.5;transform:scale(.86);transform-origin:0 50%;transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.4,1)}
@@ -783,3 +783,13 @@ button{font-family:inherit;cursor:pointer}
 .m-d6c .d6-h2{font:800 clamp(30px,9.4cqw,40px)/1.02 Inter;letter-spacing:-.035em;margin:0 0 6px}
 .m-d6c .d6-tl{font:600 14px/18px Inter;color:rgba(255,255,255,.85);animation-delay:2.3s}
 .stage.rm .d6c-fl{animation:none}
+
+/* D6·C audio icon drawn in code: solid black on the white bubble, solid white on the black one, never faded */
+.d6c-bub .ai{display:flex;align-items:flex-end;gap:.75cqw;width:auto;height:5cqw;margin:.6cqw 0 1.8cqw;opacity:1!important;filter:none!important;transform:none;transform-origin:0 100%;transition:transform .45s cubic-bezier(.3,1.6,.4,1)}
+.d6c-bub .ai i{display:block;width:.95cqw;border-radius:.5cqw;background:#111;transform-origin:50% 100%}
+.d6c-bub.dk .ai i{background:#fff}
+.d6c-bub .ai i:nth-child(1){height:45%}.d6c-bub .ai i:nth-child(2){height:85%}.d6c-bub .ai i:nth-child(3){height:30%}.d6c-bub .ai i:nth-child(4){height:60%}
+.d6c-it.talk .d6c-bub .ai{transform:scale(1.12)}
+.d6c-it.talk .d6c-bub .ai i{animation:d6cBar .5s ease-in-out infinite alternate}
+.d6c-it.talk .d6c-bub .ai i:nth-child(2){animation-delay:-.2s;animation-duration:.42s}.d6c-it.talk .d6c-bub .ai i:nth-child(3){animation-delay:-.35s;animation-duration:.56s}.d6c-it.talk .d6c-bub .ai i:nth-child(4){animation-delay:-.1s;animation-duration:.47s}
+@keyframes d6cBar{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}

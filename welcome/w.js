@@ -450,9 +450,9 @@ const V = [
       return `<div class="m-d6 m-d6c">${X}<div class="ht"></div>
       <div class="d6c-col"><div class="d6c-art">
         ${it('disc d1', 18, 40, 0, `<div class="d6c-disc"><img src="${st(E.b1.id)}" alt=""></div>`, 'width:24cqw')}
-        ${it('bub b1', 116, 20, 0, `<div class="d6c-bub a"><img class="ai" src="../media/audio-indicator.gif" alt="">${bubQ(E.b1)}</div>`, 'width:63cqw')}
+        ${it('bub b1', 116, 20, 0, `<div class="d6c-bub a"><span class="ai" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${bubQ(E.b1)}</div>`, 'width:63cqw')}
         ${it('disc d2', 270, 186, 0, `<div class="d6c-disc"><img src="${st(E.b2.id)}" alt=""></div>`, 'width:20.4cqw')}
-        ${it('bub b2', 18, 169, 0, `<div class="d6c-bub b dk"><img class="ai" src="../media/audio-indicator.gif" alt="">${bubQ(E.b2)}</div>`, 'width:63cqw')}
+        ${it('bub b2', 18, 169, 0, `<div class="d6c-bub b dk"><span class="ai" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${bubQ(E.b2)}</div>`, 'width:63cqw')}
         ${it('strip s1', 14, 325, 3, `<div class="d6c-strip">${stripQ(E.s1)}</div>`, 'width:46.1cqw')}
         ${it('strip s2', 204, 315, -3, `<div class="d6c-strip">${stripQ(E.s2)}</div>`, 'width:40cqw')}
         ${it('mini m1', 150, 360, 0, `<div class="d6c-mini"><img src="${st(E.s1.id)}" alt=""></div>`, 'width:13cqw')}
@@ -544,7 +544,7 @@ function show(i, {sound = false} = {}) {
   $$('.cta', host).forEach(b => b.onclick = () => start(true));
   $$('.x', host).forEach(b => b.onclick = () => start(false));
   $$('.lnk', host).forEach(b => b.onclick = e => e.preventDefault());
-  const first = $('.cta', host); if (first && matchMedia('(min-width:601px)').matches) first.focus({preventScroll:true});
+  const first = $('.cta', host); if (first && matchMedia('(min-width:601px)').matches) first.focus({preventScroll:true, focusVisible:false});
   if (sound && V[cur].id === 'd5') after(60, () => sfx('impact'));
   paint();
 }
