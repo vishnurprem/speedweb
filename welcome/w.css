@@ -912,3 +912,5 @@ img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height
 .ig-split.ig-lt .ig-top .ring{box-shadow:0 0 0 3px #fff,0 0 0 5.5px #EA1C25}
 .ig-split.ig-dk .ig-top .ig-clip,.ig-split.ig-dk .ig-top .ig-q{background:#1c1c1e}
 .ig-split.ig-lt .ig-top .ig-clip,.ig-split.ig-lt .ig-top .ig-q{background:#f3f3f3}
+
+.ig-split .ig-top .ig-brand+.ig-h{margin-top:12px}
