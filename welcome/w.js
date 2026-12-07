@@ -644,8 +644,8 @@ const V = [
   const s1top = () => `${av('P', 'big ring')}<h3><b>Priya</b> shared this clip with you</h3><p>Follow each other to hear what friends share.</p>${clipRow(14713)}`;
   const s1bot = `<div class="ig-mut">${friends}<span><b>Rahul, Meera</b> and 4 others follow Priya</span></div><button class="ig-btn cta">Follow back</button>`;
   /* sharer not signed in: no name or face to show (never the guest handle), so lead with SpeedRadio and the clip */
-  const s1gtop = () => `<div class="ig-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="ig-h">A friend shared this clip with you</h3>
-      <p>Spoken clips. Under a minute. Learn something new in the time a reel takes.</p>${clipRow(14713)}`;
+  const s1gtop = () => `<div class="ig-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="ig-h">Spoken clips.<br>Under a minute.</h3>
+      <p>Your friend’s clip plays first. Keep swiping for more like it.</p>${clipRow(14713)}`;
   const s1gbot = `<div class="ig-mut">${friends}<span><b>2,400 people</b> in Sydney listened today</span></div><button class="ig-btn cta">${PLAYW}<span>Play the clip</span></button>`;
   const s3top = () => `<div class="ig-row"><img class="ig-st ring" src="${st(8632)}" alt=""><div><h3><b>${esc(CL[8632].station)}</b></h3><p>Station · 3.1K</p></div><button class="ig-fol">Follow</button></div>
       <blockquote class="ig-q">“Sound directors love using vegetables to create horror movie noises.”</blockquote>`;
