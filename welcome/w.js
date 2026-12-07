@@ -733,9 +733,10 @@ const V = [
   const MROW = /<div class="ig-mut">[\s\S]*?<\/span><\/div>/;
   const s1v = (id, tag, name, line, why, row) => ({...shared, id, tag, sec:'', name, line,
     why:why + shared.why, html:() => shared.html().replace(MROW, row)});
-  const s1n = s1v('r5s2', 'S1·A', 'Shared clip · Priya has no followers yet', '“Priya just joined SpeedRadio.” Turns an empty count into a reason to follow.',
-    '<p><b>No followers, and no mutual friends to show.</b> A zero count looks sad, so don’t show one. Saying she’s new is true, friendly, and makes you her first follower when you follow back after the clip.</p>',
-    `<div class="ig-mut"><span class="r8-new">New</span><span><b>Priya</b> just joined SpeedRadio</span></div>`);
+  const s1n = s1v('r5s2', 'S1·A', 'Shared clip · no followers, No sign-up needed', 'No people row; “No sign-up needed” under Listen.',
+    '<p><b>No followers, and no mutual friends to show.</b> A zero count looks sad, so the row goes, and the space under the button says what matters more: you can listen without an account.</p>',
+    '');
+  { const h0 = s1n.html; s1n.html = () => h0().replace(/<\/button><\/div><\/div>$/, '</button><p class="r6-note">No sign-up needed</p></div></div>'); }
   const s1x = s1v('r5s3', 'S1·B', 'Shared clip · no followers, no row', 'The same case with the row simply left out.',
     '<p><b>The quietest fix:</b> with nothing to show, the bottom panel is just the button.</p>', '');
   const s1m = s1v('r5s4', 'S1·C', 'Shared clip · 50+ followers', '“Rahul, Meera and 57 others follow Priya.”',
