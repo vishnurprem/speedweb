@@ -538,7 +538,24 @@ const V = [
   const d6f = {...d6e, id:'d6f', tag:'D6·F', name:'Conversation · full screen', logo:true,
     line:'D6·E as a full-screen takeover that covers the header too.',
     why:'<p><b>Full-screen takeover.</b> The same rearranging conversation, but it fills the whole screen, header included, so nothing competes with it. Logo sits right above “Spoken clips.”; Start listening or Sign in leaves it.</p>',
-    html() { return d6e.html.call(this).replace('class="m-d6 m-d6c m-d6d"', 'class="m-d6 m-d6c m-d6d m-d6f"'); } };
+    html() { return d6e.html.call(this).replace('class="m-d6 m-d6c m-d6d"', 'class="m-d6 m-d6c m-d6d m-d6f"'); },
+    /* outro: button presses, cards scatter outward with spin, copy drops, then the red screen irises shut onto the play button */
+    exit(h) {
+      const m = $('.m-d6f', h), cta = $('.d6-cta', h), pi = $('.d6-cta .pi', h);
+      const mr = m.getBoundingClientRect(), k = mr.width / m.offsetWidth || 1;
+      const pr = (pi || cta).getBoundingClientRect(), cx = (pr.left + pr.width / 2 - mr.left) / k, cy = (pr.top + pr.height / 2 - mr.top) / k;
+      const ease = 'cubic-bezier(.55,0,.75,.2)';
+      const jobs = [
+        anim(cta, [{transform:'scale(1)'}, {transform:'scale(.94)', offset:.3}, {transform:'scale(1.04)'}], {duration:300, easing:'cubic-bezier(.3,1.4,.4,1)'}),
+        pi ? anim(pi, [{boxShadow:'0 0 0 0 rgba(234,28,37,.7)'}, {boxShadow:'0 0 0 18px rgba(234,28,37,0)'}], {duration:520, easing:'ease-out'}) : null];
+      const ccx = m.offsetWidth / 2, ccy = m.offsetHeight * .38;
+      $$('.d6c-it', h).forEach((it, i) => { const r = it.getBoundingClientRect(), x = (r.left + r.width / 2 - mr.left) / k, y = (r.top + r.height / 2 - mr.top) / k;
+        const dx = x - ccx, dy = y - ccy, len = Math.hypot(dx, dy) || 1, push = 260 + (i % 3) * 40, spin = (i % 2 ? 1 : -1) * (18 + (i * 7) % 25);
+        jobs.push(anim($('.d6c-ph', it), [{transform:'none', opacity:1}, {transform:`translate(${dx / len * push}px,${dy / len * push - 40}px) rotate(${spin}deg) scale(.7)`, opacity:0}],
+          {duration:480, delay:60 + (i % 6) * 28, easing:ease, composite:'add'})); });
+      jobs.push(anim($('.d6-copy', h), [{opacity:1, transform:'none'}, {opacity:0, transform:'translateY(30px)'}], {duration:300, delay:160, easing:ease}));
+      jobs.push(anim(m, [{clipPath:`circle(150% at ${cx}px ${cy}px)`}, {clipPath:`circle(0px at ${cx}px ${cy}px)`}], {duration:620, delay:330, easing:'cubic-bezier(.7,0,.3,1)'}));
+      return Promise.all(jobs); } };
   V.splice(at('d6e') + 1, 0, d6f);
 
   const BP = burstPath(52, 28, 12, 5);
