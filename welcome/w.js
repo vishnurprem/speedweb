@@ -610,7 +610,7 @@ const V = [
     line:'Landing on speedradio.com: says what it is, the benefit, and who’s listening.',
     why:'<p><b>Same card, landing on speedradio.com.</b> Satish: “If you fuck it up here, this defines everything”, so the welcome, the shared link and the ad all use this one card.</p><p><b>What it is first:</b> “Spoken clips. Under a minute.” <b>Then the benefit, not the feature:</b> learn something in the time a reel takes. <b>Then people:</b> friends’ faces and how many listened today.</p><p>Light card. Not dark, not a full page, no collage. Counts are placeholders.</p>',
     clip:() => 14627,
-    html:() => `<div class="m-ig m-ig2"><div class="ig-brand"><img src="lockup.png" alt="SpeedRadio"></div><h3 class="ig-h">Spoken clips.<br>Under a minute.</h3>
+    html:() => `<div class="m-ig m-ig2"><div class="ig-brand"><img src="lockup-dark.png" alt="SpeedRadio"></div><h3 class="ig-h">Spoken clips.<br>Under a minute.</h3>
       <p>Real people on what they know best. Learn something new in the time a reel takes.</p>
       <div class="ig-mut">${friends}<span><b>2,400 people</b> in Sydney listened today</span></div>
       <button class="ig-btn cta">${PLAYW}<span>Start listening</span></button>${no}</div>` };
@@ -624,7 +624,11 @@ const V = [
       <div class="ig-mut">${friends}<span><b>1.2K people</b> liked this clip · ${mmss(CL[8632].dur)}</span></div>
       <button class="ig-btn cta">${PLAYW}<span>Play the clip</span></button>${no}</div>` };
 
-  V.push(ig1, ig1b, ig2, ig3);
+  /* dark twins: same popups on an Instagram-dark card */
+  const dk = (o, tag, name) => ({...o, id:o.id + 'd', tag, sec:'', name, line:'Dark version of ' + o.tag + '.',
+    why:'<p><b>Dark version of ' + o.tag + '.</b> Same popup and copy on a dark card (Instagram dark mode), white lockup. The app behind is unchanged.</p>' + o.why,
+    html() { return o.html.call(this).replace('class="m-ig', 'class="m-ig ig-dk').replace('lockup-dark.png', 'lockup.png'); } });
+  V.push(ig1, ig1b, ig2, ig3, dk(ig1, 'I1·D', 'Shared clip · dark'), dk(ig1b, 'I1·BD', 'Shared clip · bottom sheet · dark'), dk(ig2, 'I2·D', 'Welcome · dark'), dk(ig3, 'I3·D', 'From an ad · dark'));
 }
 
 /* ---------- run a direction ---------- */
