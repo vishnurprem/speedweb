@@ -949,3 +949,8 @@ img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height
 .r8-new{padding:3px 8px;border-radius:99px;background:#EA1C25;color:#fff;font:700 10.5px/14px Inter;letter-spacing:.06em;text-transform:uppercase}
 .r8-h{vertical-align:-2px}
 .ig-split .ig-mut.r8-2{margin-top:-4px}
+
+/* white popups: the Figma pattern 143:6632, recoloured light (star + halftone dots) */
+.ig-lt .ig-top::before{background:url(ig-pattern-lt.png) center 30%/100% auto no-repeat;opacity:1;bottom:auto;height:520px}
+.ig-lt .ig-bot{position:relative;z-index:1}
+.r7-red .ig-top::before{background:url(ig-burst.png) right top/cover no-repeat;height:auto;bottom:0}
