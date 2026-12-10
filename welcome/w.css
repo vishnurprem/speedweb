@@ -957,3 +957,24 @@ img.ig-av{object-fit:cover;background:#ddd}.ig-stack img.ig-av{width:26px;height
 /* content box on white popups: a touch darker + hairline so it stands off the white/pattern */
 .ig-split.ig-lt .ig-top .ig-clip,.ig-split.ig-lt .ig-top .ig-q{background:#ececee;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
 .r7-red .ig-top .r7-q{box-shadow:none}
+/* round 7 · decision-fatigue ad: comic art header cut from the ad */
+.r9 .ig-top{padding:0 0 16px}
+.r9 .ig-top>.ig-h,.r9 .ig-top>p{padding:0 18px}
+.r9 .ig-top>p{max-width:none}
+.r9-art{position:relative;height:150px;overflow:hidden;border-bottom:2px solid #111}
+.r9-art>img{display:block;width:100%;height:100%;object-fit:cover}
+.r9-chip{position:absolute;left:10px;top:10px;padding:5px 8px;border-radius:99px;background:#fff;box-shadow:0 2px 0 #111;border:1.5px solid #111;line-height:0}
+.r9-chip img{height:13px;width:auto}
+.r9 .ig-top .r9-art+.ig-h{margin-top:14px}
+.r9-bub{position:absolute;right:12px;top:14px;padding:8px 12px;border:2px solid #111;border-radius:16px;background:#fff;font:800 14px/1 Inter;color:#111;box-shadow:3px 3px 0 #111}
+.r9-bub::after{content:"";position:absolute;left:22px;bottom:-9px;width:12px;height:12px;background:#fff;border:2px solid #111;border-top:0;border-left:0;transform:rotate(45deg) skew(10deg,10deg)}
+.r9-btns{display:flex;gap:8px}.r9-btns .ig-btn{flex:1;margin-top:8px}
+.r9-btns .r9-alt{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #111}
+.r9-end{width:100%;max-width:320px;padding:30px 22px 22px;border-radius:22px;background:#CB3428;color:#fff;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.r9-burst{width:84px;height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.r9-word{font:800 34px/1 Inter;letter-spacing:-.03em}
+.r9-end p{margin:8px 0 0;font:500 14px/18px Inter;color:rgba(255,255,255,.92)}
+.r9-wbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:22px;border:0;border-radius:99px;background:#fff;color:#111;font:700 15px Inter;cursor:pointer}
+.r9-end small{display:block;margin-top:10px;font:500 12px/16px Inter;color:rgba(255,255,255,.85)}
+.r9 .ig-top>.ig-brand:first-child{padding-top:16px}
+.r9-art.top>img{object-position:center top}.r9-art.top .r9-chip{left:auto;right:10px;top:auto;bottom:10px}

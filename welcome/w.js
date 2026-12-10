@@ -835,6 +835,48 @@ const V = [
     B('r7i', 'A9', 'Brand ad · “That was the ad”', '“That was the ad. Here’s the real thing.” Confident and short.',
       '<p><b>The confident one.</b> It admits the ad was an ad and hands over the real thing. That bit of honesty is disarming, and it makes the first clip feel like the payoff.</p>',
       'That was the ad. Here’s the real thing.'));
+
+  /* ---------- round 7 · the Sydney "decision fatigue" ad (Instagram / Meta, Listen now button) ----------
+     The ad: 6pm, train home from Town Hall, "what's for dinner?", toast again. Baumeister, decision fatigue,
+     2 in 3 Australians. It ends on two open questions ("are you running on decision fatigue? how do you get
+     your evenings back?") and the end card "Listen now · Free to use. No sign-up needed."
+     So the landing answers the question, keeps the comic art, and asks them to decide nothing. */
+  const art = (name, alt, c = '') => `<div class="r9-art ${c}"><img src="ad/df-${name}.jpg" alt="${alt}"><span class="r9-chip"><img src="lockup-dark.png" alt="SpeedRadio"></span></div>`;
+  const mk9 = (top, cta = 'Play it', cls = '', note = 'No sign-up needed', btn = '') => `<div class="m-ig ig-split ig-lt ig-up r9 ${cls}"><div class="ig-top">${top}</div>
+    <div class="ig-bot">${btn || `<button class="ig-btn cta">${PLAYW}<span>${cta}</span><span class="r6-dur">· ${dur}</span></button>`}<p class="r6-note">${note}</p></div></div>`;
+  const F = (id, tag, name, line, why, html) => ({...base, id, tag, sec:'', name, line, clip:() => 14713,
+    why:why + '<p class="r5-note"><b>All Round 7 cards</b> come from the Sydney “decision fatigue” ad. The art is cut from the ad itself, so the tap feels like the next panel of the same comic. The ad ends on a question (“how do you get your evenings back?”), so every card answers it rather than re-selling SpeedRadio. And because the ad is about having too many choices, every card asks for exactly one: press play. <b>Dev:</b> people arriving from this ad (utm_campaign) should land on a decision-fatigue clip, e.g. “Stop Decision Overload” from the ad’s end shots. The prototype plays a stand-in clip.</p>',
+    html});
+  const r9 = [
+    F('r9a', 'F1', 'Ad · “Here’s how you get your evenings back”', 'Answers the question the ad ends on. Art: her on the balcony, tea in hand.',
+      '<p><b>The ad’s last question is the hook.</b> “How do you get your evenings back?” is left hanging on purpose, and the tap is them asking it. The card’s only job is to say: the answer is right here, and it’s short.</p>',
+      () => mk9(`${art('evenings', 'A woman on her balcony at dusk with a cup of tea')}<h3 class="ig-h">Here’s how you get your evenings back.</h3><p>The ad asked the question. This clip answers it.</p>`)),
+    F('r9b', 'F2', 'Ad · “One less decision tonight”', 'We picked it for you. The only card that literally removes a choice.',
+      '<p><b>The idea from the ad, used on the ad.</b> They’ve just been told their brain is out of decisions. So don’t give them a feed to choose from, a topic picker, or a sign-up. Give them one thing, already chosen. The button says “Just press play” because that’s all there is to it.</p>',
+      () => mk9(`${art('brain', 'A tangled brain with a low battery, labelled decision fatigue', 'top')}<h3 class="ig-h">One less decision tonight.</h3><p>We’ve already picked your first clip. All you do is press play.</p>`, 'Just press play')),
+    F('r9c', 'F3', 'Ad · “Toast again?”', 'A wink at the ad’s funniest beat. Light, human, Sydney-dry.',
+      '<p><b>Humour lands harder than a promise.</b> “Toast again?” is the line people will remember from the ad, and quoting it back shows we were in the room with them. The sub-line turns the joke into a reason to listen.</p>',
+      () => mk9(`${art('toast', 'A plate of toast on a red table')}<h3 class="ig-h">Toast again?</h3><p>Same. Here’s why dinner is the hardest call of the day, in under a minute.</p>`)),
+    F('r9d', 'F4', 'Ad · “Running on decision fatigue?” · two taps', 'Their answer is the play button. Either answer plays the clip.',
+      '<p><b>A tiny yes.</b> The ad asked “are you running on decision fatigue?”. Letting them answer it is more engaging than a headline, and both buttons start the same clip, so it isn’t really a choice (which suits the topic). Later, the answer can tune the next few clips.</p>',
+      () => mk9(`${art('tangle', 'A woman with a tangle of scribbles above her head')}<h3 class="ig-h">So, are you running on decision fatigue?</h3><p>Tap either. Your first clip plays straight after.</p>`, '', 'r9-two', 'No sign-up needed',
+        `<div class="r9-btns"><button class="ig-btn cta">Most nights</button><button class="ig-btn cta r9-alt">Now and then</button></div>`)),
+    F('r9e', 'F5', 'Ad · “On the train home?”', 'Talks to the exact moment the ad opens on: 6pm, Town Hall, phone out.',
+      '<p><b>Meets them where they are.</b> The ad opens on the train home, and that’s where a lot of these taps will happen. A clip that ends before the next stop is the most useful thing we can offer on a commute. Show it in the evening commute window (4–8pm Sydney time); outside it, use F1.</p>',
+      () => mk9(`${art('train', 'A woman on a Sydney train looking at her phone')}<h3 class="ig-h">On the train home?</h3><p>This one’s ${dur}. Done before your stop.</p>`)),
+    F('r9f', 'F6', 'Ad · “Every choice has a little psychology behind it”', 'Finishes the ad’s own line, then hands over the first one.',
+      '<p><b>Continuity of voice.</b> The ad’s turning point is “every choice you make has a little psychology behind it”. The card picks up mid-thought, as if the narrator kept talking. No art, so it’s the calmest of the set.</p>',
+      () => mk9(`${brand}<h3 class="ig-h">Every choice has a little psychology behind it.</h3><p>Here’s the first one. Short clips, one minute or less.</p>`)),
+    F('r9g', 'F7', 'Ad · end card, continued', 'Looks exactly like the ad’s red end card, so the tap feels seamless.',
+      '<p><b>Message match.</b> The last thing they saw was a red screen with the burst, “Listen now” and “Free to use. No sign-up needed.” The popup opens on that same screen, and the same button now actually plays. It’s the least surprising landing possible, which is why ad teams love it.</p>',
+      () => `<div class="m-ig r9-end"><img class="r9-burst" src="logo.png" alt=""><div class="r9-word">SpeedRadio</div><p>Spoken clips. Under a minute.</p>
+        <button class="cta r9-wbtn">${PLAYW.replace('#fff', '#EA1C25')}<span>Listen now</span><span class="r6-dur">· ${dur}</span></button><small>Free to use. No sign-up needed.</small></div>`),
+    F('r9h', 'F8', 'Ad · comic bubble “What’s for dinner?”', 'Her line from the ad as a speech bubble. We answer with the clip.',
+      '<p><b>The comic, one panel on.</b> She asks the ad’s question in a speech bubble over the toast. The headline answers for us: we can’t do dinner, but we can take one decision off your plate (the pun is the point).</p>',
+      () => mk9(`<div class="r9-art">${'<img src="ad/df-toast.jpg" alt="A plate of toast on a red table">'}<span class="r9-chip"><img src="lockup-dark.png" alt="SpeedRadio"></span><span class="r9-bub">What’s for dinner?</span></div><h3 class="ig-h">Let’s take one decision off your plate.</h3><p>Press play. We’ve picked the first clip for you.</p>`)),
+  ];
+  r9[0].sec = 'Round 7 · From the Sydney “decision fatigue” ad';
+  V.push(...r9);
 }
 
 /* ---------- run a direction ---------- */
